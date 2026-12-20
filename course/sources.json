@@ -1,0 +1,74 @@
+{
+  "tx": {
+    "label": "Ethereum transactions",
+    "url": "https://ethereum.org/en/developers/docs/transactions/"
+  },
+  "eth": {
+    "label": "Ethereum developer guide",
+    "url": "https://ethereum.org/en/developers/docs/"
+  },
+  "evm": {
+    "label": "Ethereum Virtual Machine",
+    "url": "https://ethereum.org/en/developers/docs/evm/"
+  },
+  "pos": {
+    "label": "Ethereum proof of stake",
+    "url": "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/"
+  },
+  "rpc": {
+    "label": "Ethereum JSON-RPC",
+    "url": "https://ethereum.org/en/developers/docs/apis/json-rpc/"
+  },
+  "sol": {
+    "label": "Solidity contract introduction",
+    "url": "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html"
+  },
+  "erc20": {
+    "label": "ERC-20 token standard",
+    "url": "https://eips.ethereum.org/EIPS/eip-20"
+  },
+  "security": {
+    "label": "Solidity security considerations",
+    "url": "https://docs.soliditylang.org/en/latest/security-considerations.html"
+  },
+  "amm": {
+    "label": "How Uniswap works",
+    "url": "https://docs.uniswap.org/concepts/uniswap-protocol"
+  },
+  "oracle": {
+    "label": "Chainlink feed interface",
+    "url": "https://docs.chain.link/data-feeds/api-reference"
+  },
+  "vault": {
+    "label": "ERC-4626 vault standard",
+    "url": "https://eips.ethereum.org/EIPS/eip-4626"
+  },
+  "l2": {
+    "label": "Ethereum scaling",
+    "url": "https://ethereum.org/en/developers/docs/scaling/"
+  },
+  "oz": {
+    "label": "OpenZeppelin ERC-20 utilities",
+    "url": "https://docs.openzeppelin.com/contracts/5.x/api/token/erc20"
+  },
+  "ozvault": {
+    "label": "OpenZeppelin vault math",
+    "url": "https://docs.openzeppelin.com/contracts/5.x/erc4626"
+  },
+  "chainlink": {
+    "label": "Chainlink technical interviews",
+    "url": "https://chainlinklabs.com/interviewing/technical"
+  },
+  "coin": {
+    "label": "Coinbase engineering interviews",
+    "url": "https://www.coinbase.com/blog/interviewing-engineers-in-the-ai-era-lessons-from-a-year-of-rebuilding"
+  },
+  "privy": {
+    "label": "Stripe and Privy engineering role",
+    "url": "https://stripe.com/careers/listing/software-engineer-privy/7235875"
+  },
+  "uni": {
+    "label": "Uniswap Labs contract role",
+    "url": "https://jobs.ashbyhq.com/Uniswap/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf/"
+  }
+}

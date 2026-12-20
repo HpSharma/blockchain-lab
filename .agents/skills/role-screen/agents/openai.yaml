@@ -1,0 +1,4 @@
+interface:
+  display_name: "U.S. role screening"
+  short_description: "Check role fit, location and sponsorship evidence"
+  default_prompt: "Use $role-screen to screen a U.S. role and rehearse my recruiter introduction."

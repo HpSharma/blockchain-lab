@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blockchain project coach"
+  short_description: "Choose the projects together and verify each lab"
+  default_prompt: "Use $project-coach to check prerequisites and ask me about my project choices when ready."

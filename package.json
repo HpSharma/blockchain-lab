@@ -1,0 +1,17 @@
+{
+  "name": "blockchain-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Harpal Sharma <https://github.com/HpSharma/blockchain-lab>",
+  "description": "Blockchain interview prep and local progress dashboard",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "status": "node study.mjs status",
+    "study": "node study.mjs",
+    "test": "node --test test/tracker.test.mjs"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical interview room"
+  short_description: "Practice a realistic round and get scored feedback"
+  default_prompt: "Use $interview-room to run a fresh interview round and wait for each answer."

@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+notes/
+progress.json.tmp
+coverage/
+artifacts/
+cache/

@@ -1,0 +1,11 @@
+{
+  "id": "evm",
+  "name": "Blockchain",
+  "port": 3101,
+  "fields": {
+    "labA": "First financial lab",
+    "labB": "Second financial lab",
+    "setup": "Local toolchain",
+    "demo": "Demo and acceptance checks"
+  }
+}
