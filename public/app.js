@@ -12,8 +12,98 @@ function add(parent,tag,txt,cls){
   parent.append(el)
   return el
 }
+function rich(parent,tag,value,cls){
+  const el=add(parent,tag,'',cls)
+  value.split('`').forEach((s,i)=>{if(i%2)add(el,'code',s);else el.append(s)})
+  return el
+}
+function payment(parent){
+  const box=add(parent,'section','','payment')
+  add(box,'h3','Replay Maya’s payment')
+  const choices=add(box,'div','','choices')
+  const out=add(box,'div','','result')
+  out.setAttribute('aria-live','polite')
+  const phases=[
+    ['Signed','5 ETH','2 ETH','Only Maya has the signed request. It already has a hash.'],
+    ['Pending','5 ETH','2 ETH','A node has the request. Leo has no credit yet.'],
+    ['Included','3.99958 ETH','3 ETH','The block includes the successful transfer. Maya paid 1 ETH plus the 0.00042 ETH fee.'],
+    ['Finalized','3.99958 ETH','3 ETH','The block is now settled. There is no second payment.']
+  ]
+  const buttons=phases.map(([label],i)=>{
+    const b=add(choices,'button',label)
+    b.onclick=()=>{
+      buttons.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)))
+      out.replaceChildren()
+      const balances=add(out,'div','','balances')
+      for(const [j,actor] of ['Maya','Leo'].entries()){
+        const cell=add(balances,'div',actor)
+        add(cell,'strong',phases[i][j+1])
+      }
+      add(out,'p',phases[i][3])
+    }
+    return b
+  })
+  buttons[0].click()
+}
+function renderLesson(d,refs){
+  const target=$('lessonBody')
+  target.replaceChildren()
+  rich(target,'p',d.intro,'lead')
+  if(d.day===15){
+    add(target,'p','When the first 14 lessons have passed, record your choices below. The examples are options. The project remains yours to choose.','hint')
+  }
+  if(d.day===26)add(target,'p','The complete practice contract is in practice/Refund.sol inside your project folder.','hint')
+  if(d.day===30)add(target,'p','Use field-guide/Interview-rubric.md in the project folder to review your results.','hint')
+  for(const part of d.parts){
+    if(part.type==='text'){
+      add(target,'h3',part.title,'topic')
+      rich(target,'p',part.body)
+    }
+    if(part.type==='diagram'){
+      const fig=add(target,'figure','','diagram')
+      add(fig,'figcaption',part.title)
+      const route=add(fig,part.fork?'ul':'ol','',part.fork?'branch':'steps')
+      for(const [label,note] of part.steps){
+        const li=add(route,'li','')
+        rich(li,'strong',label)
+        rich(li,'span',note)
+      }
+    }
+    if(part.type==='code'){
+      const code=add(target,'pre','')
+      code.tabIndex=0
+      add(code,'code',part.body)
+    }
+    if(part.type==='example'){
+      const box=add(target,'section','','worked')
+      add(box,'h3','Worked example')
+      rich(box,'p',part.body)
+      if(d.day===2)payment(target)
+    }
+    if(part.type==='check'||part.type==='practice'){
+      const box=add(target,'section','',part.type)
+      add(box,'h3',part.title)
+      rich(box,'p',part.body)
+      const more=add(box,'details','')
+      add(more,'summary',part.type==='check'?'Check your answer':'Compare your work')
+      rich(more,'p',part.answer)
+    }
+  }
+  $('focus').textContent=d.focus
+  const links=$('reading')
+  links.replaceChildren()
+  for(const k of d.refs){
+    const link=add(links,'a',refs[k].label+' ↗')
+    link.href=refs[k].url
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+  }
+}
+
 function show(n){
   if(!model||n<1||n>model.days.length)return
+  const changed=n!==current
+  const jump=changed && current!==undefined && $('lesson').getBoundingClientRect().top<0
   current=n
   const {days,stats,refs}=model,d=days[n-1],e=last(n)
   const phase=$('phase')
@@ -48,16 +138,15 @@ function show(n){
   $('badge').textContent=labels[state(n)]+(e?.score!==undefined?' · '+e.score+'/3':'')
   $('badge').className='badge '+state(n)
   $('title').textContent=d.topic
-  for(const key of ['example','practice','question','focus'])$(key).textContent=d[key]
-  $('reading').href=refs[d.ref].url
-  $('reading').textContent=refs[d.ref].label+' ↗'
+  if(changed)renderLesson(d,refs)
+  if(jump)$('lesson').scrollIntoView({block:'start'})
   $('latest').hidden=!e
   $('latest').textContent=e?'Next step — '+e.next+(e.due?' · Review '+e.due:''):''
   const build=n>=15 && n<=24
   $('checkpoint').hidden=!build
   $('choose').hidden=!!stats.decision || stats.foundationsMissing.length>0
   $('decision').textContent=stats.decision?Object.entries(model.course.fields).map(([k,label])=>label+' — '+stats.decision[k]).join(' · '):
-    stats.foundationsMissing.length?'Complete the remaining foundation days before choosing a project ('+stats.foundationsMissing.join(', ')+').':'Discuss the project and setup with your coach before starting.'
+    stats.foundationsMissing.length?'Complete the remaining foundation days before choosing a project ('+stats.foundationsMissing.join(', ')+').':'Choose both financial workflows and the local tools you want to use. You can record them here or discuss them with Codex.'
   $('log').textContent=build&&!stats.decision?'Save a pause':'Log progress'
   $('copy').textContent='Copy Codex prompt';$('fallback').hidden=true
   $('index').textContent='Day '+n+' of '+days.length
@@ -99,8 +188,8 @@ function field(name,label,type='textarea',options=[]){
 function entry(choose=false){
   const n=current,{stats,course}=model
   const open=n>=15 && n<=24 && !stats.decision
-  dialog(choose?'Record agreed choices':'Day '+n+' · Session notes')
-  add($('details'),'p',choose?'Record the choices you agreed on with your coach. These apply only to this course.':model.days[n-1].topic)
+  dialog(choose?'Record your choices':'Day '+n+' · Session notes')
+  add($('details'),'p',choose?'Save your two financial workflows, tools and demo. These choices apply to this course.':model.days[n-1].topic)
   $('form').hidden=false
   let kind,score,proof,next
   if(choose){
@@ -158,7 +247,7 @@ $('copy').onclick=async()=>{
   const n=current
   const instruction=n>=25?'Run the scheduled mock. Ask one question at a time and hold feedback until the debrief.':
     n>=15&&!model.stats.decision?'Check my foundations. Ask me about the project and tools before starting the build.':
-    'Resume from progress.json. Explain with an example, ask one question and wait for my answer.'
+    'Start at the first unfinished concept. Explain it in plain language with the lesson example, define new terms, then ask one self-check and wait. Avoid programming analogies.'
   const prompt='Use $study-day for '+model.course.name+', day '+n+'. '+instruction
   try{await navigator.clipboard.writeText(prompt);$('copy').textContent='Prompt copied ✓'}
   catch{$('fallback').hidden=false;$('fallback').value=prompt;$('fallback').select();$('copy').textContent='Select and copy'}

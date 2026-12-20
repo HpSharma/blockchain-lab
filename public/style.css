@@ -70,3 +70,49 @@ textarea{resize:vertical;min-height:76px}
 .danger,#error{color:#9c2f1e;margin:12px 0;font-size:14px}#error{padding:14px;background:#fff2ec}
 @media(max-width:940px){.stats{gap:14px}.layout{grid-template-columns:265px 1fr;gap:14px}.wrap{padding:0 19px}.art{width:30%}article{padding:22px}.stats strong{font-size:18px}}
 @media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;max-height:105px}nav button{min-width:209px}.summary{padding:20px;margin-top:18px}.art{opacity:.18;width:55%}.intro{max-width:none}.stats{gap:5px 14px}.brand span:last-child,.divider,.legend{display:none}.overview{padding:17px 2px}.wrap{padding:0 14px}.actions{gap:8px}.actions button{padding:10px 12px}.row{gap:6px}.top{height:58px}aside{padding:12px}aside select{margin:7px 0}article{padding:18px}footer{flex-wrap:wrap}.eyebrow{font-size:10px}.badge{font-size:11px}.stats, .stats button.plain{font-size:12px}#segments{gap:3px}}
+
+article{scroll-margin:16px}
+#lessonBody{line-height:1.68}
+#lessonBody .lead{font-size:1.14rem;line-height:1.57;color:#24443d}
+#lessonBody .topic{font:650 1.25rem/1.35 "Segoe UI",sans-serif;text-transform:none;letter-spacing:-.02em;margin:1.5em 0 .38em;color:var(--text)}
+#lessonBody .hint{font-size:.94rem;margin:14px 0}
+.worked,.check,.practice,.diagram,.payment{margin:24px 0;padding:19px 21px;border-radius:13px}
+.worked{border-left:4px solid #db9e43;background:#fcf7ee}
+.worked h3{color:#895013}
+.check{background:#edf8f3}
+.practice{border:1px solid #9bcdbd;background:#f9fdfb}
+.check>p{font-weight:600;color:#143e37}
+summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:.94rem;width:fit-content}
+details{margin-top:10px}
+details[open] p{margin-top:10px;padding-top:12px;border-top:1px solid #bfdccf}
+.diagram,.payment{background:#f3f6f8;border:1px solid #dce4e8}
+figcaption,.payment h3{font:650 1rem/1.4 "Segoe UI",sans-serif;color:#193e38;letter-spacing:-.01em;text-transform:none}
+.diagram ol,.diagram ul{list-style:none;margin:16px 0 0;padding:0}
+.diagram li{font-size:.94rem;line-height:1.5;position:relative;color:#3a505e}
+.diagram li strong{color:#124d41}
+.steps{counter-reset:step}
+.steps li{padding:0 0 20px 43px;min-height:32px;counter-increment:step}
+.steps li:last-child{padding-bottom:0}
+.steps li:before{position:absolute;left:0;top:0;content:counter(step);font-weight:650;background:var(--dark);color:var(--bright);border-radius:50%;display:grid;place-items:center;width:29px;height:29px}
+.steps li:not(:last-child):after{position:absolute;left:14px;top:29px;bottom:0;content:"";border-left:2px solid #9ec7bd}
+.steps strong,.branch strong{display:block}
+.branch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 10px;text-align:center}
+.branch li{border:1px solid #c7d8da;background:#fff;padding:10px;border-radius:9px}
+.branch li:first-child,.branch li:last-child{grid-column:1/-1}
+.branch li:nth-child(2):before,.branch li:nth-child(3):before,.branch li:nth-child(2):after,.branch li:nth-child(3):after{position:absolute;content:'↓';height:28px;line-height:26px;font-size:21px;color:var(--accent);left:calc(50% - 6px)}
+.branch li:before{top:-29px}.branch li:after{bottom:-29px}
+code{font: .91em/1.6 Consolas,monospace;background:#e9eff2;border-radius:4px;padding:.08em .25em}
+pre{overflow:auto;padding:18px;border-radius:12px;background:#123732;color:#d7fcea;max-width:100%;tab-size:4}
+pre code{padding:0;background:none;font-size:14px}
+.choices,.balances,#reading{display:flex;gap:8px;flex-wrap:wrap}
+.choices{margin:12px 0}
+.choices button{padding:7px 10px;flex:auto}
+.choices button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+.balances>div{flex:1;padding:12px;border-radius:9px;background:white;color:var(--muted);font-size:14px}
+.balances strong{display:block;color:var(--text);font-size:1.17rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.result p{font-size:.95rem;margin-top:9px}
+#reading{gap:6px 18px;margin:10px 0 20px}
+#focus{margin:22px 0}
+#checkpoint{margin:14px 0}
+@media(min-width:761px){aside{position:sticky;top:16px}nav{max-height:min(585px,calc(100vh - 168px))}}
+@media(max-width:760px){.worked,.check,.practice,.diagram,.payment{padding:14px;margin:18px 0}.branch li{padding:8px;font-size:.86rem}#lessonBody .lead{font-size:1.05rem}.choices{display:grid;grid-template-columns:1fr 1fr}.balances strong{font-size:1rem}pre{padding:12px}.balances>div{padding:8px}#lessonBody .topic{font-size:1.15rem}}

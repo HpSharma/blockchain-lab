@@ -1,4 +1,4 @@
 interface:
-  display_name: "Daily study coach"
-  short_description: "Resume the next Blockchain lesson and review"
-  default_prompt: "Use $study-day to start or resume my next study block."
+  display_name: "Daily blockchain coach"
+  short_description: "Resume a lesson and check one idea at a time"
+  default_prompt: "Use $study-day to resume my first unfinished idea, explain it simply and ask one question."

@@ -4,419 +4,2543 @@
     "date": "2026-12-20",
     "weekday": "Sunday",
     "minutes": 120,
-    "phase": "Foundations",
-    "topic": "A shared ledger and a state change",
-    "example": "A Node API can accept a request before a database commit. A wallet can return a transaction hash before validators include the transfer. Several machines independently check the same ordered operations.",
-    "practice": "Trace Alice sending Bob 7 units from 20. Draw signing, broadcast, inclusion, execution and finality. Separate what changes when the transfer fails. Use the day 1 walkthrough.",
-    "question": "A customer has a hash and no credit. What can you say for sure, and what would you check next?",
-    "bar": "Distinguish acknowledgement, receipt status and finality. Explain balance effects and gas without treating a hash as payment.",
-    "ref": "tx",
-    "focus": "Start with the first session guide. Save your transaction explanation in your own words. No development setup is due yet."
+    "phase": "Ethereum fundamentals",
+    "topic": "What is Ethereum?",
+    "ref": "intro",
+    "refs": [
+      "intro",
+      "blocks",
+      "nodes",
+      "evm",
+      "accounts",
+      "pos",
+      "gas"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Who keeps the record?",
+        "body": "Ethereum is a network of computers that keep a shared record. A network simply means those computers can send information to one another. People use Ethereum to send money and to run programs with rules that anyone can check."
+      },
+      {
+        "type": "text",
+        "title": "What does ETH mean?",
+        "body": "Ether is the money built into Ethereum. Its short name is ETH. A balance is the amount an account currently holds. When we say “Maya has 5 ETH,” we mean Ethereum’s record shows 5 ETH at an account Maya controls. We’ll use imaginary amounts throughout the course."
+      },
+      {
+        "type": "text",
+        "title": "Where does Maya’s name appear?",
+        "body": "An account is an entry in that record. Its address is a public identifier that tells people which account to look up or pay. Ethereum uses addresses, so it doesn’t need to know Maya’s name. We’ll write “Maya” in place of a long address to make our examples easy to read."
+      },
+      {
+        "type": "text",
+        "title": "What does her wallet do?",
+        "body": "A wallet is an app or device that helps Maya see her balance and approve actions. For the ordinary account in our example, a secret called a private key lets her make a digital signature. A signature lets others check that whoever controls the key approved these particular details. The address can be shared. The key must stay secret."
+      },
+      {
+        "type": "check",
+        "body": "Maya deletes the wallet app. Has she spent her 5 ETH?",
+        "answer": "No. The balance is still recorded at her address. Recovering the ability to spend it depends on whether she still has secure access to the key. Deleting the app alone sends nothing.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "text",
+        "title": "What is a transaction?",
+        "body": "It’s a request to change something on Ethereum. “Send 1 ETH to Leo” is one possible request. A request can also ask a program to perform an action. Approving a request and seeing its result are separate moments. Tomorrow you’ll follow what happens between them."
+      },
+      {
+        "type": "text",
+        "title": "What is a block? What makes it a chain?",
+        "body": "A block groups transactions in a particular order. Each new block points to the previous one using a hash, a short identifying value calculated from the block’s contents. Changing the earlier block would change its identifying value, so the old link would no longer fit. This linked history is the blockchain."
+      },
+      {
+        "type": "diagram",
+        "title": "How the blocks fit together",
+        "steps": [
+          [
+            "Block 40",
+            "Earlier activity."
+          ],
+          [
+            "Block 41",
+            "Names block 40 as its parent."
+          ],
+          [
+            "Block 42",
+            "Names block 41 as its parent."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "text",
+        "title": "What is the difference between history and state?",
+        "body": "History describes what happened, in order. State means the facts that are true at a particular point in that history. For example, the history might show that Maya received 2 ETH yesterday and 3 ETH today. If she started with zero and made no other changes, her balance now is 5 ETH. That balance is part of the state."
+      },
+      {
+        "type": "text",
+        "title": "What is a node, and why have many?",
+        "body": "A node is a computer running Ethereum software and talking to other nodes. A full node checks the blocks it receives, works out the current balances and other facts, and passes information along. Many people can run their own nodes. That lets each of them check a proposed change instead of having to trust whoever sent it."
+      },
+      {
+        "type": "text",
+        "title": "What is a smart contract?",
+        "body": "It’s a program kept at an Ethereum address. It can remember facts and follow rules when someone calls it. A call is a request to run one of its actions. Imagine a ticket contract that remembers how many seats remain. Its rule says to reserve a seat only if at least one is free."
+      },
+      {
+        "type": "text",
+        "title": "What is the EVM?",
+        "body": "EVM stands for Ethereum Virtual Machine. It’s the part of Ethereum’s software that runs a smart contract’s instructions. “Virtual” means it is carried out in software. There is no single special computer somewhere running every contract for everyone."
+      },
+      {
+        "type": "text",
+        "title": "Why do nodes need the EVM?",
+        "body": "Suppose someone announces that the ticket contract reserved a seat. A full node can use its own EVM to run the rule and check that result. Other full nodes can do the same. With the same starting facts, instructions, inputs and block details, they should all get the same answer. The node connects to other computers. Its EVM handles the program’s work."
+      },
+      {
+        "type": "diagram",
+        "title": "One contract checked by two nodes",
+        "steps": [
+          [
+            "Shared starting point",
+            "The contract has two free seats. Someone requests one."
+          ],
+          [
+            "Full node A",
+            "Its EVM checks the rule and calculates one seat left."
+          ],
+          [
+            "Full node B",
+            "Its own EVM starts from two and also calculates one left."
+          ],
+          [
+            "One shared result",
+            "Both checked the same reservation. One seat remains."
+          ]
+        ],
+        "fork": true
+      },
+      {
+        "type": "check",
+        "body": "Why don’t two nodes checking the same reservation use up two seats?",
+        "answer": "They each check the same action against the same starting count. Each calculates 2 − 1 = 1. Neither takes the other node’s answer as a second request.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "text",
+        "title": "Who decides which block comes next?",
+        "body": "A validator is a participant that puts ETH at stake, meaning some of that ETH is at risk for breaking certain rules. Ethereum selects a validator to propose a block. Other validators check and vote. The rules for using these votes to settle on one history are called consensus. A person can run a full node and check blocks without becoming a validator."
+      },
+      {
+        "type": "text",
+        "title": "Why does using Ethereum cost money?",
+        "body": "Running instructions and recording changes takes work. Ethereum measures this work in units called gas. The sender pays a fee in ETH based on the gas used and the price per unit. Reading the balance already recorded by a node doesn’t require Maya to send a paid transaction."
+      },
+      {
+        "type": "example",
+        "body": "Open Maya’s wallet again. It asks a node for the balance at her address. The node can report 5 ETH even if her phone was off all week. If she asks how many seats are available, the answer comes from the ticket contract’s saved count. The two values belong to different addresses on the same network."
+      },
+      {
+        "type": "check",
+        "body": "If a ticket contract says there are zero seats left, which part runs its rule when another reservation is requested?",
+        "answer": "The EVM inside each full node checking that block runs the contract’s instructions. The rule refuses the reservation. Validators help agree on the block history.",
+        "title": "Self-check 3"
+      },
+      {
+        "type": "practice",
+        "body": "Draw Maya’s phone, her address and two full nodes. Put an EVM inside each node. Add a contract with four free seats. Explain what each node calculates for one reservation and where Maya’s ETH balance is recorded.",
+        "answer": "A good drawing shows one address that both nodes can look up, with the wallet able to approve a request. Both EVMs calculate three seats left. The network keeps the account record even while the wallet is closed. A validator can propose a block, and other nodes can check it.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Maya opens her wallet and sees 5 ETH. She closes the app and turns off her phone. Where is her balance recorded while the phone is off?",
+    "question": "Maya deletes the wallet app. Has she spent her 5 ETH?",
+    "example": "Open Maya’s wallet again. It asks a node for the balance at her address. The node can report 5 ETH even if her phone was off all week. If she asks how many seats are available, the answer comes from the ticket contract’s saved count. The two values belong to different addresses on the same network.",
+    "practice": "Draw Maya’s phone, her address and two full nodes. Put an EVM inside each node. Add a contract with four free seats. Explain what each node calculates for one reservation and where Maya’s ETH balance is recorded.",
+    "bar": "A good drawing shows one address that both nodes can look up, with the wallet able to approve a request. Both EVMs calculate three seats left. The network keeps the account record even while the wallet is closed. A validator can propose a block, and other nodes can check it.",
+    "focus": "Work in four short passes. Spend 25 minutes on money and ownership, 30 on blocks and nodes, 30 on the EVM and validators, and 35 on the drawing and checks. Stop at any word you cannot explain yet."
   },
   {
     "day": 2,
     "date": "2026-12-21",
     "weekday": "Monday",
     "minutes": 60,
-    "phase": "Foundations",
-    "topic": "Accounts, signatures and wallets",
-    "example": "A wallet requests a signature. A node verifies authorization and executes the request. A contract can hold assets and impose rules. A public address alone proves no control.",
-    "practice": "Label the roles of account, address, wallet, signer, RPC node and contract. Contrast a login signature with an intended token transfer using fictional inputs.",
-    "question": "What would you verify before relying on a signed message for login?",
-    "bar": "Explain intended domain, chain where applicable, nonce, expiration and replay prevention. Distinguish authentication from authority to spend.",
-    "ref": "eth",
-    "focus": "Build a glossary with one Node.js analogy and one limitation per term."
+    "phase": "Ethereum fundamentals",
+    "topic": "Follow one payment from start to finish",
+    "ref": "tx",
+    "refs": [
+      "tx",
+      "gas",
+      "rpc",
+      "pos",
+      "finality"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Before she taps Send",
+        "body": "Maya’s wallet gets the network and account details from a node. She checks Leo’s address, the amount and the estimated fee. In this example both addresses are ordinary accounts with no program to run. For this particular payment we’ll use an actual fee of 0.00042 ETH."
+      },
+      {
+        "type": "text",
+        "title": "1 · Prepare the request",
+        "body": "The wallet fills in the destination, amount, network identifier and fee limits. It includes a nonce, the sender’s transaction sequence number. Maya’s next number is 7. Two requests with the same sender and number compete for the same place in that sender’s history."
+      },
+      {
+        "type": "text",
+        "title": "2 · Sign the details",
+        "body": "Maya confirms. Her wallet uses her private key to sign the exact request. From the signed data the wallet can calculate a transaction hash, an identifier for this request. Even if the phone loses its connection right now, the identifier can exist. Leo’s recorded balance is still 2 ETH."
+      },
+      {
+        "type": "check",
+        "body": "The phone goes offline just after signing and before sending anything. What can Leo see?",
+        "answer": "Leo still sees 2 ETH in this example. The signed request and its hash can exist only on Maya’s phone at this point.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "text",
+        "title": "3 · Send it to a node",
+        "body": "The wallet passes the signed request to a node. The node checks details such as the signature and whether the request fits its rules for holding pending transactions. In the ordinary public route it may keep the request in a waiting area called a transaction pool, or mempool, and share it with other nodes. Each node has its own view. Waiting requests can be dropped."
+      },
+      {
+        "type": "text",
+        "title": "4 · Build and propose a block",
+        "body": "A block builder chooses an order for some waiting requests and works out their results. A validator proposes a block containing the ordered list and a summary of the result. The validator can also build the block itself. Merely reaching a waiting area never guarantees selection."
+      },
+      {
+        "type": "text",
+        "title": "5 · Check the work",
+        "body": "Other full nodes check the proposed block. Each starts from the previous block’s state and executes the requests in order. For this simple payment, the execution software updates the ETH balances and Maya’s sequence number. There are no recipient contract instructions to run. If Leo’s address held a contract, the EVM would run its instructions during execution. A block with an incorrect result fails the check."
+      },
+      {
+        "type": "diagram",
+        "title": "Where the request goes",
+        "steps": [
+          [
+            "Wallet",
+            "Prepare and sign."
+          ],
+          [
+            "Node",
+            "Check and relay the request."
+          ],
+          [
+            "Proposed block",
+            "Choose the order and calculate results."
+          ],
+          [
+            "Other full nodes",
+            "Repeat the work and check the block."
+          ],
+          [
+            "Wallet",
+            "Read the result and watch the block’s status."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "text",
+        "title": "6 · Read the receipt",
+        "body": "Once a node sees the payment in its current chain, it can return a receipt. This record names the block and reports whether execution succeeded and how much gas was used. The wallet can use the hash to look it up. A missing receipt leaves the outcome unknown. A receipt showing failure still means the transaction was included."
+      },
+      {
+        "type": "text",
+        "title": "7 · Wait for finality",
+        "body": "Two recent blocks can briefly compete. Nodes may switch to a different recent history as votes arrive. That switch is a reorganization. Validators’ votes eventually settle earlier parts of the chain. Once a block is finalized, undoing it would require a severe breakdown of Ethereum’s guarantees. An app can wait for this stronger assurance before treating the result as settled."
+      },
+      {
+        "type": "example",
+        "body": "At step 2, balances are 5 and 2. At step 3, they are still 5 and 2 for this pending payment. After successful execution in the chain being followed, Maya has 5 − 1 − 0.00042 = 3.99958 ETH, Leo has 2 + 1 = 3 ETH, and Maya’s next number is 8. Finality increases confidence in those figures. It never credits Leo a second time."
+      },
+      {
+        "type": "diagram",
+        "title": "What changes if a contract refuses?",
+        "steps": [
+          [
+            "Request",
+            "Instead of paying Leo directly, Maya tries to buy a ticket for 1 ETH."
+          ],
+          [
+            "Execution",
+            "The EVM runs the contract. No seats remain, so the whole call fails."
+          ],
+          [
+            "Receipt",
+            "The block includes a failure. The ticket purchase and its 1 ETH payment are undone."
+          ],
+          [
+            "Result",
+            "Maya still pays for work used and her sequence number advances. The fee may differ from the simple transfer."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "check",
+        "body": "Which stage lets the wallet distinguish an included success from an included failure?",
+        "answer": "Reading a receipt for the transaction in the current chain. A hash identifies the request. A receipt adds the block and execution status. Finality is a separate question about the block.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "check",
+        "body": "Could a finalized transaction have failed?",
+        "answer": "Yes. A failed execution can be part of a valid block. Finality settles that history, including the fact that the attempt failed.",
+        "title": "Self-check 3"
+      },
+      {
+        "type": "practice",
+        "body": "Retell all seven stages with a 0.5 ETH payment, the same starting balances and an actual fee of 0.0003 ETH. Point to the first time Leo can see a credit and explain what changes if an included contract call fails instead.",
+        "answer": "Maya has 4.4997 ETH and Leo 2.5 ETH after success in the current chain. The credit becomes visible when a node follows the block containing the successful payment. A top-level contract failure undoes its value transfer and changes while still consuming the sender’s nonce and charging for work.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Maya starts with 5 ETH. Leo has 2 ETH. Maya wants to send him 1 ETH. Keep two separate questions in view throughout this lesson. What has Maya approved? What has Ethereum actually recorded?",
+    "question": "The phone goes offline just after signing and before sending anything. What can Leo see?",
+    "example": "At step 2, balances are 5 and 2. At step 3, they are still 5 and 2 for this pending payment. After successful execution in the chain being followed, Maya has 5 − 1 − 0.00042 = 3.99958 ETH, Leo has 2 + 1 = 3 ETH, and Maya’s next number is 8. Finality increases confidence in those figures. It never credits Leo a second time.",
+    "practice": "Retell all seven stages with a 0.5 ETH payment, the same starting balances and an actual fee of 0.0003 ETH. Point to the first time Leo can see a credit and explain what changes if an included contract call fails instead.",
+    "bar": "Maya has 4.4997 ETH and Leo 2.5 ETH after success in the current chain. The credit becomes visible when a node follows the block containing the successful payment. A top-level contract failure undoes its value transfer and changes while still consuming the sender’s nonce and charging for work.",
+    "focus": "Spend 10 minutes recalling the parts from Day 1, 25 following the payment, 15 tracing the failed purchase and 10 retelling the story without looking."
   },
   {
     "day": 3,
     "date": "2026-12-22",
     "weekday": "Tuesday",
     "minutes": 60,
-    "phase": "Foundations",
-    "topic": "EVM execution and gas",
-    "example": "The EVM executes bytecode deterministically. Stack values and temporary memory differ from persistent storage. At 21,000 gas used and an effective 12 gwei per gas, the fee is 252,000 gwei.",
-    "practice": "Trace a counter increment and an included revert. Mark storage writes, reverted logs and gas. Convert a second fee from gwei to ETH with integer units.",
-    "question": "Why can a failed contract transaction cost ETH without keeping the state change?",
-    "bar": "Separate execution from fee payment, gas used from limit, and base fee from tip. Give a correct unit conversion.",
-    "ref": "evm",
-    "focus": "Defend the calculation aloud. State units and your assumptions."
+    "phase": "Ethereum fundamentals",
+    "topic": "Who can spend from an account?",
+    "ref": "accounts",
+    "refs": [
+      "accounts",
+      "tx"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Seeing an account and controlling it",
+        "body": "Anyone can look up a public address. To approve a transaction from Maya’s ordinary account, someone must be able to sign with its private key. This kind of account is called an externally owned account, or EOA. A contract account follows the code saved at its address when called. Use fictional addresses for this exercise."
+      },
+      {
+        "type": "text",
+        "title": "What a signature covers",
+        "body": "Suppose Maya signs a request to send Leo 1 ETH. Changing the recipient or the amount changes the data being checked. The original signature no longer authorizes the edited request from Maya. The chain ID in a modern transaction identifies the intended network."
+      },
+      {
+        "type": "text",
+        "title": "How the sequence number protects Maya",
+        "body": "Her next nonce is 7. After a transaction with 7 is included, the next one must use 8, even if execution failed. A node may queue a request with 8 before it sees 7. That request must wait for the gap to close. A replacement with the same nonce can compete with an earlier request under a node’s fee rules."
+      },
+      {
+        "type": "diagram",
+        "title": "Two competing requests",
+        "steps": [
+          [
+            "Request A",
+            "Pay Leo with nonce 7."
+          ],
+          [
+            "Request B",
+            "Pay Mia with nonce 7."
+          ],
+          [
+            "One can win",
+            "If B is included first, Maya’s next nonce is 8."
+          ],
+          [
+            "Remaining request",
+            "A cannot also use 7 in that history."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Imagine Maya signs three requests numbered 9, 10 and 11. Her next expected number is 9. A node first sees 11. It may keep it for later, but Maya’s 11 cannot be executed before her 9 and 10. Transactions from other senders can still be included."
+      },
+      {
+        "type": "check",
+        "body": "Can Leo change the amount in a signed payment and keep Maya’s original approval?",
+        "answer": "No. The signature is checked against the approved details. A changed payment needs fresh authorization.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Maya’s request 9 is included but its contract call fails. Which number comes next?",
+        "answer": "10. A failure during execution still consumes the sender’s nonce. A request rejected before inclusion does not.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Sketch a history with two requests numbered 12 and one numbered 13 from the same account. Show two possible outcomes, then add a different sender’s request numbered 12.",
+        "answer": "Either first request can fill 12 before 13. Only one of that sender’s two requests numbered 12 fits the same history. Another account keeps its own sequence and can independently use 12.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Maya shares her address so Leo can pay her. Why doesn’t knowing that address let him spend her money?",
+    "example": "Imagine Maya signs three requests numbered 9, 10 and 11. Her next expected number is 9. A node first sees 11. It may keep it for later, but Maya’s 11 cannot be executed before her 9 and 10. Transactions from other senders can still be included.",
+    "question": "Can Leo change the amount in a signed payment and keep Maya’s original approval?",
+    "practice": "Sketch a history with two requests numbered 12 and one numbered 13 from the same account. Show two possible outcomes, then add a different sender’s request numbered 12.",
+    "bar": "Either first request can fill 12 before 13. Only one of that sender’s two requests numbered 12 fits the same history. Another account keeps its own sequence and can independently use 12.",
+    "focus": "Use a paper timeline. Keep the sender’s name beside each number."
   },
   {
     "day": 4,
     "date": "2026-12-23",
     "weekday": "Wednesday",
     "minutes": 60,
-    "phase": "Foundations",
-    "topic": "Blocks, consensus and reorganization",
-    "example": "Two candidate blocks can briefly disagree about the latest transfer. Ethereum proof of stake distinguishes the current head from a finalized checkpoint.",
-    "practice": "Draw a parent and two branches. Mark a tentative event, a replaced block and the later canonical event. Compare proof of work with proof of stake at a conceptual level.",
-    "question": "Why would a payments team expose a pending state when a receipt already exists?",
-    "bar": "Identify ordering, reorganization risk and the cost of waiting. Distinguish finality from an arbitrary confirmation count.",
-    "ref": "pos",
-    "focus": "Use a timeline to explain the guarantee and where it comes from."
+    "phase": "Ethereum fundamentals",
+    "topic": "How nodes agree on a block",
+    "ref": "blocks",
+    "refs": [
+      "blocks",
+      "pos",
+      "finality",
+      "nodes"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Order changes the outcome",
+        "body": "A block lists transactions in a specific order. If Maya comes first, her purchase leaves zero seats for Leo. If Leo comes first, the result reverses. A timestamp on either phone cannot settle this. Every full node following the same block must use that block’s order."
+      },
+      {
+        "type": "text",
+        "title": "How nodes divide the work",
+        "body": "The part called the execution client runs transactions and checks their results with the EVM where needed. Another part, the consensus client, follows blocks and validator votes. Validators can propose blocks and send signed votes called attestations. An ordinary full node can check a block without casting a vote."
+      },
+      {
+        "type": "text",
+        "title": "Why a recent answer can change",
+        "body": "Sometimes two valid blocks point to the same parent. A node follows Ethereum’s rules for choosing a branch using the votes it sees. Its current tip is called the head. If a different branch wins, a reorganization replaces the earlier tip. A payment from the replaced block may reappear later or remain absent."
+      },
+      {
+        "type": "diagram",
+        "title": "Two branches from one parent",
+        "steps": [
+          [
+            "Block 80",
+            "One seat remains."
+          ],
+          [
+            "Possible block 81A",
+            "Maya’s request comes first."
+          ],
+          [
+            "Possible block 81B",
+            "Leo’s request comes first."
+          ],
+          [
+            "Chosen history",
+            "Follow the selected branch and read its result again."
+          ]
+        ],
+        "fork": true
+      },
+      {
+        "type": "example",
+        "body": "Suppose the wallet saw Maya’s receipt in 81A. The node now follows 81B. Even though both blocks have height 81, their hashes identify different blocks. Recheck the receipt and contract state on the current branch. A finalized ancestor has much stronger protection than a recent tip."
+      },
+      {
+        "type": "check",
+        "body": "Can two valid blocks give different winners?",
+        "answer": "Yes, if the request order differs. Each block must still produce the correct result for its own order.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Could a validator vote make a block that gives away two copies of the last seat valid under a one-seat rule?",
+        "answer": "No. A full node checks the execution result against the contract rule. Votes help choose among valid branches.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Draw both branches. Mark the earliest block at which the answers differ and write a sentence a ticket holder could understand while the result is still recent.",
+        "answer": "Both agree through 80. The history first differs at 81. An accurate update is “We saw your reservation in a recent block and are checking that the block stays in the chain.” Identify that block by its hash.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Two people try to reserve the last seat. The contract accepts the first valid reservation. How do the computers agree which request came first?",
+    "example": "Suppose the wallet saw Maya’s receipt in 81A. The node now follows 81B. Even though both blocks have height 81, their hashes identify different blocks. Recheck the receipt and contract state on the current branch. A finalized ancestor has much stronger protection than a recent tip.",
+    "question": "Can two valid blocks give different winners?",
+    "practice": "Draw both branches. Mark the earliest block at which the answers differ and write a sentence a ticket holder could understand while the result is still recent.",
+    "bar": "Both agree through 80. The history first differs at 81. An accurate update is “We saw your reservation in a recent block and are checking that the block stays in the chain.” Identify that block by its hash.",
+    "focus": "Use a forked drawing for this diagram. Both versions of block 81 start from block 80."
   },
   {
     "day": 5,
     "date": "2026-12-24",
     "weekday": "Thursday",
     "minutes": 60,
-    "phase": "Foundations",
-    "topic": "RPC, receipts and event logs",
-    "example": "A read such as eth_call can simulate execution without persisting it. A submitted transaction may produce a receipt with logs after inclusion.",
-    "practice": "Compare a simulated read, a pending hash, a reverted receipt and a successful receipt. Identify chain, emitting address, block hash, transaction hash and log index.",
-    "question": "How would you distinguish two transfers emitted by one transaction and recognize a replacement block?",
-    "bar": "Explain ordered logs, canonicality and scoped identifiers. A transaction hash alone is insufficient to count transfers.",
-    "ref": "rpc",
-    "focus": "Spend the last ten minutes screening one U.S. job with the role checklist."
+    "phase": "Ethereum fundamentals",
+    "topic": "How the EVM runs a contract",
+    "ref": "evm",
+    "refs": [
+      "evm",
+      "sol",
+      "rpc"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "From an action to instructions",
+        "body": "A contract has an address, saved data and a sequence of small instructions called bytecode. The EVM reads those instructions. A function is a named action in the contract. The request carries input called calldata, which identifies the action and its arguments, such as the number of seats requested."
+      },
+      {
+        "type": "text",
+        "title": "What survives a call?",
+        "body": "Storage holds the contract’s saved values, including seats left. Memory holds temporary working data for one call. The stack holds small values the EVM is using immediately, such as two numbers to subtract. Finishing the call clears that temporary work. A successful change to storage can be read later."
+      },
+      {
+        "type": "text",
+        "title": "When the rule fails",
+        "body": "To revert means to undo changes made in the failing call. If the whole transaction’s execution reverts, its tentative contract updates, transfers and event records are discarded. An included transaction still costs gas. Later we’ll study what happens when another contract handles an inner failure."
+      },
+      {
+        "type": "diagram",
+        "title": "Reserve two seats",
+        "steps": [
+          [
+            "Read",
+            "Storage holds 3."
+          ],
+          [
+            "Check",
+            "2 is at most 3."
+          ],
+          [
+            "Calculate",
+            "3 minus 2 gives 1."
+          ],
+          [
+            "Save",
+            "Storage now holds 1 after success."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Now try to reserve two again. The EVM reads 1, the rule fails and storage remains 1. A read-only query can ask a node to simulate a call using its current information. That simulation alone never saves a reservation. The actual transaction might run later with different starting data."
+      },
+      {
+        "type": "check",
+        "body": "Where must the remaining seat count live for the next buyer to see it?",
+        "answer": "In persistent contract storage. A value kept only in memory or on the stack disappears when that call ends.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "A simulation succeeds. Another buyer takes the last seat before the real call. What happens?",
+        "answer": "The real call runs against the later state, finds zero seats and reverts under this rule.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Start with five seats. Process requests for 2, 4 and 1, in order. Separate input, temporary calculation and saved count in each row.",
+        "answer": "After 2, save 3. A request for 4 fails the check and leaves 3. After 1, save 2. Each new input comes from its own call. The saved count carries forward.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A ticket contract has three seats left. What happens inside a node when someone calls its reserve action?",
+    "example": "Now try to reserve two again. The EVM reads 1, the rule fails and storage remains 1. A read-only query can ask a node to simulate a call using its current information. That simulation alone never saves a reservation. The actual transaction might run later with different starting data.",
+    "question": "Where must the remaining seat count live for the next buyer to see it?",
+    "practice": "Start with five seats. Process requests for 2, 4 and 1, in order. Separate input, temporary calculation and saved count in each row.",
+    "bar": "After 2, save 3. A request for 4 fails the check and leaves 3. After 1, save 2. Each new input comes from its own call. The saved count carries forward.",
+    "focus": "Explain one line of the diagram at a time. You can do the entire exercise on paper."
   },
   {
     "day": 6,
     "date": "2026-12-25",
     "weekday": "Friday",
     "minutes": 60,
-    "phase": "Foundations",
-    "topic": "Solidity syntax and data locations",
-    "example": "A TypeScript Record resembles a mapping only loosely. Reading an unset uint mapping key returns zero. Iterating all keys requires a separate design.",
-    "practice": "Write a small Solidity counter per caller on paper or in a scratch file. Add a view function, event and zero-input error. Explain storage, memory, calldata and visibility.",
-    "question": "How would a caller distinguish a never-seen address from a stored zero?",
-    "bar": "Use a separate existence flag when needed. Explain sender identity and why a view cannot mutate state.",
-    "ref": "sol",
-    "focus": "Give a 90-second explanation of which source of truth you trust and why."
+    "phase": "Ethereum fundamentals",
+    "topic": "What does a transaction cost?",
+    "ref": "gas",
+    "refs": [
+      "gas",
+      "tx"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Measuring work",
+        "body": "Gas measures the work Ethereum charges for. For a plain ETH transfer to an ordinary account without code or extra data, use 21,000 gas here. A contract that updates many saved values may use more. The amount sent and the work required are different quantities."
+      },
+      {
+        "type": "text",
+        "title": "Pricing one unit",
+        "body": "One ETH contains a billion gwei. Gas prices are often quoted in gwei per unit. A block sets a base fee per gas. A priority fee adds an incentive for including the transaction. For a standard modern transaction with no extra data fees, the effective price is the smaller of the maximum price and the base fee plus the tip cap, provided the maximum covers the base fee."
+      },
+      {
+        "type": "text",
+        "title": "Which limits matter?",
+        "body": "The gas limit caps the work the transaction may consume. The maximum price caps the price per gas. For an ordinary successful transfer, calculate the actual fee using the gas used. If the top-level execution exhausts its gas, it fails and consumes the gas limit. If the price cap is below the block’s base fee, it cannot enter that block."
+      },
+      {
+        "type": "diagram",
+        "title": "From work to ETH",
+        "steps": [
+          [
+            "Gas used",
+            "21,000 units."
+          ],
+          [
+            "Price",
+            "18 gwei base plus 2 gwei tip."
+          ],
+          [
+            "Multiply",
+            "420,000 gwei."
+          ],
+          [
+            "Convert",
+            "0.00042 ETH."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Maya allows 30,000 gas with a price cap of 25 gwei and tip cap of 2 gwei. The base fee is 18. The effective price is 20 gwei. A transfer using 21,000 gas costs 0.00042 ETH. With the same conditions, sending 0.2 or 1 ETH costs the same fee."
+      },
+      {
+        "type": "check",
+        "body": "If the base rises to 24 gwei, what is the effective price with the same caps?",
+        "answer": "25 gwei. The total cap leaves room for only 1 gwei of tip.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "A contract call is included and reverts after using 40,000 gas at 10 gwei. What is the fee?",
+        "answer": "400,000 gwei, or 0.0004 ETH. Undoing the contract changes leaves the fee for work used.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Calculate a successful call’s fee using 48,000 gas, a 70,000 gas limit, a base of 12 gwei, tip cap of 3 and maximum price of 14. Then raise the base to 15.",
+        "answer": "The effective price is 14 gwei. The charge is 672,000 gwei or 0.000672 ETH. With a base of 15 the same cap is too low for inclusion in that block.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Maya sends a small amount of ETH and pays a fee. Why can sending more ETH sometimes cost exactly the same fee?",
+    "example": "Maya allows 30,000 gas with a price cap of 25 gwei and tip cap of 2 gwei. The base fee is 18. The effective price is 20 gwei. A transfer using 21,000 gas costs 0.00042 ETH. With the same conditions, sending 0.2 or 1 ETH costs the same fee.",
+    "question": "If the base rises to 24 gwei, what is the effective price with the same caps?",
+    "practice": "Calculate a successful call’s fee using 48,000 gas, a 70,000 gas limit, a base of 12 gwei, tip cap of 3 and maximum price of 14. Then raise the base to 15.",
+    "bar": "The effective price is 14 gwei. The charge is 672,000 gwei or 0.000672 ETH. With a base of 15 the same cap is too low for inclusion in that block.",
+    "focus": "Write the unit next to every number. Use the simple Ethereum fee model in this lesson."
   },
   {
     "day": 7,
     "date": "2026-12-26",
     "weekday": "Saturday",
     "minutes": 120,
-    "phase": "Foundations",
-    "topic": "Integer money and ERC-20",
-    "example": "A fictional six-decimal asset stores 1.25 as 1,250,000 base units. An allowance permits a spender to act within a limit. Approval alone moves no tokens.",
-    "practice": "Do the bundled unit conversion exercise. Sketch transfer, approve and transferFrom. Trace balances and remaining allowance for a partial spend. Retell the transaction lifecycle unaided.",
-    "question": "A UI displays a rounded value but settlement differs. How would you isolate the mismatch?",
-    "bar": "Preserve units as integers, separate spender and owner, validate decimals and compare emitted amounts with intended values.",
-    "ref": "erc20",
-    "focus": "Reserve 20 minutes for recall. Try the bundled debugging fixture before checking the implementation."
+    "phase": "Ethereum fundamentals",
+    "topic": "Read the evidence for a payment",
+    "ref": "rpc",
+    "refs": [
+      "rpc",
+      "tx",
+      "erc20",
+      "l2"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "How a wallet asks a node",
+        "body": "A remote procedure call, or RPC, is a way to ask a node a specific question. Ethereum’s JSON-RPC interface gives these questions names. `eth_chainId` asks which network this node follows. `eth_getTransactionReceipt` asks for a particular transaction’s result using its hash. An unavailable node and a node returning no matching receipt are different observations."
+      },
+      {
+        "type": "text",
+        "title": "Read the result",
+        "body": "A receipt names the block by number and hash. In a modern Ethereum receipt, status `0x1` means the top-level execution succeeded and `0x0` means it failed. These are ways of writing 1 and 0. A receipt also gives gas used and a list of logs. A log is a record a contract can leave about what happened during successful execution."
+      },
+      {
+        "type": "text",
+        "title": "Check the intended effect",
+        "body": "A token is an asset whose balances are tracked by a contract. A token payment often calls the token contract, so the transaction destination can be the contract. Inspect that specific contract’s transfer record for the sender, recipient and amount. Verify its balance change if needed. An unrelated contract can emit a similar-looking record."
+      },
+      {
+        "type": "diagram",
+        "title": "Follow the evidence",
+        "steps": [
+          [
+            "Network",
+            "Are we looking at the intended chain?"
+          ],
+          [
+            "Receipt",
+            "Which block and execution status?"
+          ],
+          [
+            "Effect",
+            "Which asset moved, to whom and how much?"
+          ],
+          [
+            "Settlement",
+            "Is the block still there and finalized as required?"
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "text",
+        "title": "Why the network matters",
+        "body": "A layer 2, or L2, processes activity outside Ethereum’s main chain and uses Ethereum for parts of its security or settlement. A receipt on that network describes its own activity. A bridge is a mechanism for moving value or messages between networks. A source receipt alone cannot show that the destination has credited a user."
+      },
+      {
+        "type": "example",
+        "body": "The fictional receipt is successful. It belongs to block 88 with hash H88. Its log says the Blue contract moved 4 units from Maya to Ari. Maya meant to pay Leo 4 Blue units. The call succeeded, yet this record gives no evidence that Leo received those units. Check the recipient and balances before promising a payment or trying again."
+      },
+      {
+        "type": "check",
+        "body": "The lookup returns no receipt. Can you conclude that the payment failed?",
+        "answer": "No. Check the network and hash, whether the node is current, and whether the request is pending, was replaced or disappeared from a recent block. Avoid a second payment while uncertain.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "A log has the correct recipient and amount but comes from a different token address. Is it enough?",
+        "answer": "No. The emitting contract identifies which token recorded that movement. Verify the expected address on the correct network.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Draw a decision tree for a missing receipt, a failed receipt and a successful receipt. For success, add a wrong-recipient branch and a block that gets replaced. Explain each branch aloud.",
+        "answer": "No receipt means unresolved. A failed receipt means included but reverted at the top level. On success, verify the intended change. A different recipient fails the business check. On a replaced block, find the receipt and effects again on the current chain before treating anything as settled.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A wallet says “sent.” Leo sees no credit. By now you can ask what the wallet actually observed. Today you’ll read a small set of records for yourself.",
+    "example": "The fictional receipt is successful. It belongs to block 88 with hash H88. Its log says the Blue contract moved 4 units from Maya to Ari. Maya meant to pay Leo 4 Blue units. The call succeeded, yet this record gives no evidence that Leo received those units. Check the recipient and balances before promising a payment or trying again.",
+    "question": "The lookup returns no receipt. Can you conclude that the payment failed?",
+    "practice": "Draw a decision tree for a missing receipt, a failed receipt and a successful receipt. For success, add a wrong-recipient branch and a block that gets replaced. Explain each branch aloud.",
+    "bar": "No receipt means unresolved. A failed receipt means included but reverted at the top level. On success, verify the intended change. A different recipient fails the business check. On a replaced block, find the receipt and effects again on the current chain before treating anything as settled.",
+    "focus": "Use 30 minutes for the records, 30 to draw the tree, 30 to retell Day 2 using these records and 30 to revisit the step that still feels unclear."
   },
   {
     "day": 8,
     "date": "2026-12-27",
     "weekday": "Sunday",
     "minutes": 120,
-    "phase": "Concepts & checks",
-    "topic": "Contract state machines and permissions",
-    "example": "An order can move from Created to Accepted or Cancelled. Terminal states should reject further settlement. Authorization and state checks answer different questions.",
-    "practice": "Write an enum, permitted transition table and short Solidity function. Record an event after the update. Make a matrix for valid caller, wrong caller and repeated transition.",
-    "question": "What happens if cancellation and acceptance are submitted nearly together?",
-    "bar": "Explain sequential execution, checks at execution time, first valid transition, revert and retained invariant.",
+    "phase": "Solidity and DeFi",
+    "topic": "Read your first Solidity contract",
     "ref": "sol",
-    "focus": "Use the final 20 minutes to defend your answer after an assumption changes."
+    "refs": [
+      "sol",
+      "evm",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "How a contract gets its instructions",
+        "body": "Solidity is a language for writing smart contracts. A compiler translates the text into bytecode the EVM can run. Deploying a contract creates an instance at an address. For now trace this tiny example on paper. Local project tools come later."
+      },
+      {
+        "type": "text",
+        "title": "Read from the outside in",
+        "body": "The first line sets the allowed compiler versions. The contract is named Seats. The variable `left` stores a whole number from zero upward. The type `uint256` sets its size to 256 bits. The word `public` gives readers a way to look up the count. Only the actions written into this contract can change it."
+      },
+      {
+        "type": "code",
+        "body": "pragma solidity ^0.8.24;\ncontract Seats {\n    uint256 public left = 3;\n    function reserve(uint256 count) external {\n        require(count > 0 && count <= left, \"invalid count\");\n        left -= count;\n    }\n}"
+      },
+      {
+        "type": "text",
+        "title": "What the function does",
+        "body": "`external` makes reserve callable from outside. The caller supplies count. The symbol `&&` means both conditions must hold. `require` stops and reverts the call if the condition is false. The last line subtracts count and saves what remains. The example records only a remaining count. It has no payment or ticket ownership feature."
+      },
+      {
+        "type": "diagram",
+        "title": "Follow reserve(2)",
+        "steps": [
+          [
+            "Input",
+            "count is 2."
+          ],
+          [
+            "Read",
+            "left starts at 3."
+          ],
+          [
+            "Check",
+            "2 is positive and no more than 3."
+          ],
+          [
+            "Write",
+            "Save 1 in left."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "If someone calls reserve(0), the first condition fails. If they call reserve(4) on a fresh copy, the second fails. In both examples left stays 3. A test should check the rejection and read left afterward."
+      },
+      {
+        "type": "check",
+        "body": "Which line actually changes the saved value?",
+        "answer": "Only `left -= count;` writes a new count during a successful reservation. The preceding condition checks whether that is allowed.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What if the buyer requests exactly the number of seats left, with one or more available?",
+        "answer": "The comparison permits equality. The purchase uses the last seats and leaves zero.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Rewrite the function so one request can reserve at most two seats. Predict the result of 0, 1, 2 and 3 on four fresh copies, then try two consecutive requests for 2 on one copy.",
+        "answer": "Add `require(count <= 2, \"limit\");` before the write, keeping both original checks. Fresh copies should leave 3, 2, 1 and 3 seats, respectively. The second consecutive request for two reverts with one remaining.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Yesterday you checked evidence that a program ran. Today you’ll write the rule the EVM should follow when Maya tries to reserve a seat.",
+    "example": "If someone calls reserve(0), the first condition fails. If they call reserve(4) on a fresh copy, the second fails. In both examples left stays 3. A test should check the rejection and read left afterward.",
+    "question": "Which line actually changes the saved value?",
+    "practice": "Rewrite the function so one request can reserve at most two seats. Predict the result of 0, 1, 2 and 3 on four fresh copies, then try two consecutive requests for 2 on one copy.",
+    "bar": "Add `require(count <= 2, \"limit\");` before the write, keeping both original checks. Fresh copies should leave 3, 2, 1 and 3 seats, respectively. The second consecutive request for two reverts with one remaining.",
+    "focus": "Spend the first hour reading and tracing. Use the second to write your version, test it on paper and explain each line from memory."
   },
   {
     "day": 9,
     "date": "2026-12-28",
     "weekday": "Monday",
     "minutes": 60,
-    "phase": "Concepts & checks",
-    "topic": "External calls and defensive Solidity",
-    "example": "A token transfer is an external call. Update the state that protects a claim before handing over control. A revert should leave accounting consistent.",
-    "practice": "Review a toy payout flow for checks, effects, interactions, authorization and failure propagation. Specify tests for a failed transfer, invalid recipient and a repeated request.",
-    "question": "What does a reentrancy guard cover and what accounting property must you still test?",
-    "bar": "Discuss state visibility during calls, safe token handling and invariant preservation on success and revert.",
-    "ref": "security",
-    "focus": "Give an example of a production mistake you prevented or repaired. Use real professional experience."
+    "phase": "Solidity and DeFi",
+    "topic": "Who may change a contract?",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "The caller",
+        "body": "An address identifies an account. In Solidity, `msg.sender` is the immediate caller of this function. If Maya calls a second contract that calls the sale, the sale sees that second contract as the caller. A name supplied in the request cannot prove who made it."
+      },
+      {
+        "type": "text",
+        "title": "The rule and its timing",
+        "body": "A constructor runs when the contract is created. Here it records the creating address as the organizer. A boolean value is either true or false. The variable `open` tells us which of two conditions the sale is in. A transition is an allowed move from one condition to another."
+      },
+      {
+        "type": "code",
+        "body": "pragma solidity ^0.8.24;\ncontract Sale {\n    address public organizer;\n    bool public open = true;\n    constructor() { organizer = msg.sender; }\n    function close() external {\n        require(msg.sender == organizer, \"organizer only\");\n        require(open, \"already closed\");\n        open = false;\n    }\n}"
+      },
+      {
+        "type": "diagram",
+        "title": "One allowed transition",
+        "steps": [
+          [
+            "Open",
+            "The sale begins here."
+          ],
+          [
+            "Check caller",
+            "Only the organizer can continue."
+          ],
+          [
+            "Check current value",
+            "It must still be open."
+          ],
+          [
+            "Closed",
+            "A second close will fail."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Suppose Maya created the sale directly. Leo tries close and fails at the first check. Maya calls close and succeeds. Maya calls again and fails at the second check. The last two calls come from the same address but start with different values of open."
+      },
+      {
+        "type": "check",
+        "body": "What happens if a website hides the close button from Leo, but the contract omits the first check?",
+        "answer": "Leo can still send a call directly to the contract. The contract must enforce the permission itself.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Maya asks another contract to call close for her. Which address does the sale see?",
+        "answer": "It sees the calling contract. With Maya recorded as organizer, the call fails.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Write a tiny function that lets only the organizer reopen a closed sale. Draw four cases covering two callers and both starting states.",
+        "answer": "Check `msg.sender == organizer` and `!open` before setting `open = true;`. Only the organizer starting from closed succeeds. All three rejected cases preserve the original value.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Anyone can ask a public contract to perform an action. Suppose only the person who opened a ticket sale may close it. How can the contract enforce that?",
+    "example": "Suppose Maya created the sale directly. Leo tries close and fails at the first check. Maya calls close and succeeds. Maya calls again and fails at the second check. The last two calls come from the same address but start with different values of open.",
+    "question": "What happens if a website hides the close button from Leo, but the contract omits the first check?",
+    "practice": "Write a tiny function that lets only the organizer reopen a closed sale. Draw four cases covering two callers and both starting states.",
+    "bar": "Check `msg.sender == organizer` and `!open` before setting `open = true;`. Only the organizer starting from closed succeeds. All three rejected cases preserve the original value.",
+    "focus": "Say each rule as a sentence before writing its condition. Assume direct creation for this exercise."
   },
   {
     "day": 10,
     "date": "2026-12-29",
     "weekday": "Tuesday",
     "minutes": 60,
-    "phase": "Concepts & checks",
-    "topic": "AMMs, exchange rates and slippage",
-    "example": "A simplified fee-free constant product pool starts with 100 X and 1,000 Y. Adding 10 X leaves about 909.09 Y. The example ignores integer rounding and fees.",
-    "practice": "Compute output for a different input. Separate quoted price, price impact and slippage tolerance. Define a minimum acceptable output and expiry.",
-    "question": "Why can a quote be accurate when displayed and unacceptable when executed?",
-    "bar": "Relate changed reserves and execution delay to minimum output. Distinguish the teaching model from other AMM designs.",
-    "ref": "amm",
-    "focus": "Compare two options in two minutes. Name the fact that would reverse your decision."
+    "phase": "Solidity and DeFi",
+    "topic": "Why the order of a payout matters",
+    "ref": "security",
+    "refs": [
+      "security",
+      "sol"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "One call can lead to another",
+        "body": "When a contract calls a second contract, that second contract runs before the first continues. The recipient might call back into the original contract. This is called reentrancy. If an old claim is still shown as payable, the same claim might be processed twice."
+      },
+      {
+        "type": "text",
+        "title": "Make the order explicit",
+        "body": "Check that a claim exists. Update the saved amount first. Only then hand control to the recipient. This order is called checks, effects, interactions. It helps keep the contract’s facts consistent during the outside call. Also inspect other actions that can touch the same funds."
+      },
+      {
+        "type": "text",
+        "title": "What if delivery fails?",
+        "body": "The fragment below assumes a saved table `credit` that maps each address to an amount of ETH measured in wei. A wei is the smallest ETH unit, one billionth of a gwei. The low-level call returns a success flag called ok. Requiring success makes a failed delivery undo the earlier credit change in this function."
+      },
+      {
+        "type": "code",
+        "body": "function withdraw() external {\n    uint256 due = credit[msg.sender];\n    require(due > 0, \"no credit\");\n    credit[msg.sender] = 0;\n    (bool ok, ) = payable(msg.sender).call{value: due}(\"\");\n    require(ok, \"delivery failed\");\n}"
+      },
+      {
+        "type": "diagram",
+        "title": "One successful withdrawal",
+        "steps": [
+          [
+            "Read",
+            "Maya has 3 units due."
+          ],
+          [
+            "Update",
+            "Set her remaining claim to 0."
+          ],
+          [
+            "Deliver",
+            "A callback now sees 0."
+          ],
+          [
+            "Finish",
+            "One successful payment has occurred."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Imagine the receiver refuses the payment. The low-level call reports false. The final check reverts the outer withdrawal, so Maya’s claim returns to 3. Without that check, the function could finish with a zero claim and no payment."
+      },
+      {
+        "type": "check",
+        "body": "During a callback before delivery finishes, what does this version show as due?",
+        "answer": "Zero. The write happened before the call. A nested withdrawal sees no available credit.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Does an inner call reporting false always undo the whole transaction?",
+        "answer": "No. The caller decides how to handle that result. Here the final require explicitly reverts the withdrawal on failure.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Draw the credit and paid amounts for delivery success, refusal, and a repeated withdrawal after success. Write one test expectation for each.",
+        "answer": "For a starting credit of 3, success leaves 0 due and 3 paid. Refusal leaves 3 due and 0 paid. A second withdrawal after success fails with the cumulative payout still 3. Verify final values as well as failure signals.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A contract owes Maya 3 units. It asks another contract to deliver them. When should it mark the debt as paid?",
+    "example": "Imagine the receiver refuses the payment. The low-level call reports false. The final check reverts the outer withdrawal, so Maya’s claim returns to 3. Without that check, the function could finish with a zero claim and no payment.",
+    "question": "During a callback before delivery finishes, what does this version show as due?",
+    "practice": "Draw the credit and paid amounts for delivery success, refusal, and a repeated withdrawal after success. Write one test expectation for each.",
+    "bar": "For a starting credit of 3, success leaves 0 due and 3 paid. Refusal leaves 3 due and 0 paid. A second withdrawal after success fails with the cumulative payout still 3. Verify final values as well as failure signals.",
+    "focus": "Treat the snippet as a reading exercise. It omits funding, the credit table declaration and other parts of a complete contract."
   },
   {
     "day": 11,
     "date": "2026-12-30",
     "weekday": "Wednesday",
     "minutes": 60,
-    "phase": "Concepts & checks",
-    "topic": "Oracles, collateral and liquidation",
-    "example": "A feed answer has units and an update timestamp. A loan with 150 units of collateral value and 100 of debt has a 150% collateral ratio before any protocol-specific thresholds.",
-    "practice": "Compute the ratio after a 20% price decline. Design checks for units, positive values, freshness and unavailable data. Discuss which operations should remain possible.",
-    "question": "If the feed stops updating, should deposits, borrowing and repayment all behave the same way?",
-    "bar": "Connect risk-increasing actions to freshness checks. Explain the limits of a static stale-price threshold.",
-    "ref": "oracle",
-    "focus": "Distinguish stale display data from stale data that authorizes an action."
+    "phase": "Solidity and DeFi",
+    "topic": "Token units and spending permission",
+    "ref": "erc20",
+    "refs": [
+      "erc20",
+      "oz"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "What a token contract records",
+        "body": "ERC-20 is a common set of functions and event rules for interchangeable tokens. One unit of this token can substitute for another equal unit. The contract keeps balances as integers. An optional decimals value tells displays where to put the decimal point. Check that value for the specific token."
+      },
+      {
+        "type": "text",
+        "title": "Move the decimal point carefully",
+        "body": "In our fictional token, six decimals means one displayed token equals 1,000,000 base units. Pad a shorter fractional part with zeros on the right. To avoid silently changing an amount, our exercise rejects extra decimal places. An ETH fee is separate from this token amount."
+      },
+      {
+        "type": "text",
+        "title": "Permission and movement",
+        "body": "`balanceOf` reads the units held at an address. `transfer` moves the caller’s tokens. `approve` sets an allowance, a limit another address may spend from the owner. `transferFrom` lets that spender request a movement within the permission. A caller must handle an unsuccessful response. Here we use a conventional token with a finite decreasing allowance and no transfer fee."
+      },
+      {
+        "type": "diagram",
+        "title": "Spend with permission",
+        "steps": [
+          [
+            "Balance",
+            "Maya holds 10 tokens."
+          ],
+          [
+            "Approval",
+            "Maya lets Shop spend up to 4."
+          ],
+          [
+            "Transfer",
+            "Shop moves 3 from Maya to Leo."
+          ],
+          [
+            "After",
+            "Maya has 7. Shop may spend 1 more."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "For 4.015 tokens, write the fractional digits as 015000. The integer part contributes 4,000,000 units and the fraction contributes 15,000. A request for 0.0000009 would require part of a base unit, so this exercise rejects it."
+      },
+      {
+        "type": "check",
+        "body": "Does approving 4 tokens reduce Maya’s balance of 10?",
+        "answer": "No. Her balance is still 10 immediately after approval. The allowance sets permission.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "How many units represent 0.008 with six decimals?",
+        "answer": "8,000 units. Pad 008 to 008000, then read it as a whole number.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Calculate 1.25 tokens with two decimals and with six. Then trace a 2-token allowance, a spend of 1.25 and a request for another 1. Record every balance and permission.",
+        "answer": "1.25 corresponds to 125 or 1,250,000 units. From 10 tokens Maya has 8.75 after the first spend, the recipient gains 1.25, and 0.75 remains authorized. The next request exceeds that allowance and should leave both balances and permission unchanged in this example.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A wallet displays 4.015 tokens. The contract records the number 4015000. How can both describe the same amount?",
+    "example": "For 4.015 tokens, write the fractional digits as 015000. The integer part contributes 4,000,000 units and the fraction contributes 15,000. A request for 0.0000009 would require part of a base unit, so this exercise rejects it.",
+    "question": "Does approving 4 tokens reduce Maya’s balance of 10?",
+    "practice": "Calculate 1.25 tokens with two decimals and with six. Then trace a 2-token allowance, a spend of 1.25 and a request for another 1. Record every balance and permission.",
+    "bar": "1.25 corresponds to 125 or 1,250,000 units. From 10 tokens Maya has 8.75 after the first spend, the recipient gains 1.25, and 0.75 remains authorized. The next request exceeds that allowance and should leave both balances and permission unchanged in this example.",
+    "focus": "Do the calculations with whole base units. Keep token identity and decimal precision visible."
   },
   {
     "day": 12,
     "date": "2026-12-31",
     "weekday": "Thursday",
     "minutes": 60,
-    "phase": "Concepts & checks",
-    "topic": "Vault assets, shares and rounding",
-    "example": "A simplified pool has 120 assets and 100 shares. Before a deposit, 12 assets buy 10 shares at that ratio. Empty vaults, virtual offsets, fees and rounding can change results.",
-    "practice": "Calculate a tiny deposit, a redemption and two successive deposits. Compare deposit with mint and withdraw with redeem. Record rounding direction and beneficiary.",
-    "question": "Why might a nonzero deposit receive zero shares, and what would you show a depositor?",
-    "bar": "Distinguish assets from shares, floor from ceil, previews from guarantees and simple arithmetic from a library implementation.",
-    "ref": "vault",
-    "focus": "Spend ten minutes rehearsing your location and sponsorship questions for a recruiter."
+    "phase": "Solidity and DeFi",
+    "topic": "How a swap gets its price",
+    "ref": "amm",
+    "refs": [
+      "amm",
+      "oracle"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Start with a pool",
+        "body": "A pool is a contract holding quantities of two tokens, called its reserves. An automated market maker, or AMM, uses a rule to quote trades from those reserves. Our simplified pool has 100 X and 200 Y. Its rule keeps the product of the two quantities at 20,000. Ignore fees and rounding for this example."
+      },
+      {
+        "type": "text",
+        "title": "Work out a trade",
+        "body": "Add 25 X, taking the X reserve to 125. To keep the product at 20,000, the Y reserve must be 20,000 divided by 125, or 160. So 40 Y can leave the pool. The starting ratio was 2 Y per X. Trading a substantial part of the pool changes that ratio. This effect of your trade on the price is price impact."
+      },
+      {
+        "type": "diagram",
+        "title": "Track both reserves",
+        "steps": [
+          [
+            "Before",
+            "100 X and 200 Y."
+          ],
+          [
+            "Input",
+            "Add 25 X."
+          ],
+          [
+            "New reserves",
+            "125 X and 160 Y."
+          ],
+          [
+            "Output",
+            "The trader receives 40 Y."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "text",
+        "title": "What can change while you wait?",
+        "body": "A quote is an estimate. If someone trades first, the amount available to you can differ. This difference is often called slippage. A minimum output rule tells the contract to reject a result below the amount you accept. It cannot promise that the trade will happen."
+      },
+      {
+        "type": "text",
+        "title": "When a different price is needed",
+        "body": "A price oracle supplies a value from another source to a contract. A lending contract may use one to value collateral, an asset set aside to back a loan. Read the price’s units, when it was updated and how old a reading this particular application accepts. An outdated value can make a risky loan appear safe."
+      },
+      {
+        "type": "example",
+        "body": "If Maya’s minimum is 39 Y and the new quote at execution is 38 Y, her protected swap reverts. Separately, a loan rule requiring collateral worth 150 against debt of 100 would no longer be met if the collateral were worth 140. Liquidation is the process some protocols use to repay some debt using that collateral under their specific rules."
+      },
+      {
+        "type": "check",
+        "body": "Why did 25 X buy 40 Y instead of 50 Y?",
+        "answer": "Each change affects the reserves. Removing 50 would leave 125 × 150 = 18,750, below the required 20,000.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "A price feed reports 160 but its update is older than the permitted limit. Is the loan check complete?",
+        "answer": "No. The reading fails the age rule. Pause the affected decision or use an explicitly defined fallback before trusting the value.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Use a fresh pool with 80 X and 180 Y. Add 10 X and compute output under the same rule. Decide whether minimums of 20 and 21 would pass.",
+        "answer": "The initial product is 14,400. At 90 X the pool needs 160 Y, so output is 20 Y. A minimum of 20 passes and 21 fails. On failure the reserves stay at 80 and 180.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Decentralized finance, or DeFi, uses smart contracts for financial activities such as exchanging tokens. How many units of one token should you get for another?",
+    "example": "If Maya’s minimum is 39 Y and the new quote at execution is 38 Y, her protected swap reverts. Separately, a loan rule requiring collateral worth 150 against debt of 100 would no longer be met if the collateral were worth 140. Liquidation is the process some protocols use to repay some debt using that collateral under their specific rules.",
+    "question": "Why did 25 X buy 40 Y instead of 50 Y?",
+    "practice": "Use a fresh pool with 80 X and 180 Y. Add 10 X and compute output under the same rule. Decide whether minimums of 20 and 21 would pass.",
+    "bar": "The initial product is 14,400. At 90 X the pool needs 160 Y, so output is 20 Y. A minimum of 20 passes and 21 fails. On failure the reserves stay at 80 and 180.",
+    "focus": "This is a fee-free teaching model. Use the linked protocol material to see how actual rules differ."
   },
   {
     "day": 13,
     "date": "2027-01-01",
     "weekday": "Friday",
     "minutes": 60,
-    "phase": "Concepts & checks",
-    "topic": "L2s, bridge assumptions and contract changes",
-    "example": "A rollup may quickly acknowledge inclusion while settlement or withdrawal takes longer. A bridge and a token with the same symbol on another chain can carry distinct risks.",
-    "practice": "Compare L1, an optimistic rollup and a validity rollup at a high level. Draw who can change contract logic, pause activity or relay a message.",
-    "question": "What must a UI verify before showing a cross-chain transfer as complete?",
-    "bar": "Explain chain and token identity, source and destination events, finality assumptions and upgrade authority.",
-    "ref": "l2",
-    "focus": "Explain three risks, the first observable symptom of each and one mitigation."
+    "phase": "Solidity and DeFi",
+    "topic": "Vaults, shares and rounding",
+    "ref": "vault",
+    "refs": [
+      "vault",
+      "ozvault"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "What a share represents",
+        "body": "A vault is a contract that accepts an asset and keeps track of claims using shares. A share represents part of the pool. If the vault has 100 asset units and 50 shares outstanding, one share currently represents two asset units. Changes to total assets can raise or lower that value."
+      },
+      {
+        "type": "text",
+        "title": "Calculate before adding the deposit",
+        "body": "Use a simple existing vault with no fees. For a deposit, multiply the new assets by the old share count, then divide by the old assets. For redemption, multiply the shares returned by the current assets, then divide by the current share count. This example uses whole base units and rounds both results down."
+      },
+      {
+        "type": "diagram",
+        "title": "Deposit 10 units",
+        "steps": [
+          [
+            "Before",
+            "100 assets and 50 shares."
+          ],
+          [
+            "Calculate",
+            "10 × 50 ÷ 100 = 5 shares."
+          ],
+          [
+            "Issue",
+            "Give the depositor 5 new shares."
+          ],
+          [
+            "After",
+            "110 assets and 55 shares."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "text",
+        "title": "Why rounding needs a rule",
+        "body": "A deposit of 3 into the original vault gives 1.5 by that formula, so the depositor receives only 1 whole share. A deposit of 1 would produce zero. Our exercise refuses a deposit that would give zero shares. An empty vault needs a separate starting rule. ERC-4626 defines a standard interface, and specific implementations can include fees, extra precision or virtual balances."
+      },
+      {
+        "type": "example",
+        "body": "Suppose someone owns 5 of 55 shares and the asset total later rises to 121. Redeeming 5 shares gives 5 × 121 ÷ 55 = 11 units before fees. If total assets fell to 99 instead, that same claim would return 9. Shares never promise a fixed payout."
+      },
+      {
+        "type": "check",
+        "body": "Why use the old asset total to quote new shares?",
+        "answer": "It prices the new claim using the pool before the new assets arrive. Counting the deposit in the denominator early would change the quoted rate.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Can we use that same division when assets and shares are both zero?",
+        "answer": "No. Division by zero is undefined. The vault needs a documented first-deposit rule.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Start with 75 assets and 30 shares. Quote separate deposits of 1, 5 and 7. For each accepted deposit, report the totals and identify who keeps any rounding benefit.",
+        "answer": "1 would issue zero and is rejected. 5 gives 2 shares, for 80 assets and 32 shares. 7 gives 2 shares, for 82 assets and 32 shares. The uncredited fraction stays in the pool and benefits holders through the share value.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Two people put tokens into a shared contract at different times. How can the contract keep track of each person’s portion as the total changes?",
+    "example": "Suppose someone owns 5 of 55 shares and the asset total later rises to 121. Redeeming 5 shares gives 5 × 121 ÷ 55 = 11 units before fees. If total assets fell to 99 instead, that same claim would return 9. Shares never promise a fixed payout.",
+    "question": "Why use the old asset total to quote new shares?",
+    "practice": "Start with 75 assets and 30 shares. Quote separate deposits of 1, 5 and 7. For each accepted deposit, report the totals and identify who keeps any rounding benefit.",
+    "bar": "1 would issue zero and is rejected. 5 gives 2 shares, for 80 assets and 32 shares. 7 gives 2 shares, for 82 assets and 32 shares. The uncredited fraction stays in the pool and benefits holders through the share value.",
+    "focus": "Use fresh starting values for each case. Keep asset units and share units in separate columns."
   },
   {
     "day": 14,
     "date": "2027-01-02",
     "weekday": "Saturday",
     "minutes": 120,
-    "phase": "Concepts & checks",
-    "topic": "Closed-book EVM practical",
-    "example": "A receipt reports success but the amount shown differs from the requested amount. The exercise combines units, logs, token identity and finality.",
-    "practice": "After recall, trace a synthetic transaction from signature to display. Write a guarded Solidity transition, list test cases and solve a new share calculation. Use a different amount from the lesson.",
-    "question": "Which evidence would make you reject the apparent success, and why?",
-    "bar": "Independently explain receipt versus business success, integer conversion and authorization. Defend one negative test and one DeFi tradeoff.",
-    "ref": "erc20",
-    "focus": "Spend 60 minutes on a fresh exercise, 30 on feedback and 30 on gaps. Complete the foundation checks before choosing your project."
+    "phase": "Solidity and DeFi",
+    "topic": "Connect the pieces before building",
+    "ref": "tx",
+    "refs": [
+      "tx",
+      "sol",
+      "erc20",
+      "security"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Two kinds of permission",
+        "body": "A signature approves the request from Maya’s account. A token allowance separately lets a particular contract move tokens from her balance. This shop uses transferFrom and requires a successful result. A signed request can still fail when the allowance is too low."
+      },
+      {
+        "type": "text",
+        "title": "Two contracts, one outcome",
+        "body": "The shop checks the seat count, reserves a seat and asks the Blue token contract to move 3 tokens. If the transfer fails, the shop reverts the whole purchase. That restores the seat and discards the purchase logs. This is an atomic purchase, meaning all its required changes succeed together or are undone together."
+      },
+      {
+        "type": "diagram",
+        "title": "Trace the purchase",
+        "steps": [
+          [
+            "Before",
+            "1 seat, 8 tokens, allowance 3."
+          ],
+          [
+            "Reserve",
+            "The shop tentatively sets seats to zero."
+          ],
+          [
+            "Collect",
+            "Blue moves 3 to the shop."
+          ],
+          [
+            "Check",
+            "Maya has 5, the shop gained 3 and allowance is 0."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "If the allowance starts at 2, the transfer fails. Under the stated rule, Maya keeps 8 tokens and the seat remains available. An included failed purchase still costs ETH for gas. If the shop ignored a false return, the seat might disappear without payment."
+      },
+      {
+        "type": "check",
+        "body": "What evidence would you seek before saying the ticket was paid for?",
+        "answer": "Verify chain, transaction and current block, successful execution, the Blue contract’s movement with the correct parties and units, and a matching reservation. Check the required finality.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "If two full nodes verify the sale, how many seats have been purchased?",
+        "answer": "One. Both nodes independently compute the same outcome for one request.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Without notes, draw the wallet, two nodes with EVMs, validator, shop and token. Trace the successful purchase and a second buyer arriving too late. Write a Solidity condition for the seat check and list balances after both calls.",
+        "answer": "A complete explanation starts at signing and ends at finality. A guard such as `require(left > 0, \"sold out\");` prevents the second sale. With no other activity, Maya keeps 5 Blue, the shop gains 3, the second buyer keeps their Blue, and zero seats remain. Each included sender pays its own ETH fee.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A ticket costs 3 Blue tokens. Maya has 8. Can you explain every permission, change and receipt that makes a purchase believable?",
+    "example": "If the allowance starts at 2, the transfer fails. Under the stated rule, Maya keeps 8 tokens and the seat remains available. An included failed purchase still costs ETH for gas. If the shop ignored a false return, the seat might disappear without payment.",
+    "question": "What evidence would you seek before saying the ticket was paid for?",
+    "practice": "Without notes, draw the wallet, two nodes with EVMs, validator, shop and token. Trace the successful purchase and a second buyer arriving too late. Write a Solidity condition for the seat check and list balances after both calls.",
+    "bar": "A complete explanation starts at signing and ends at finality. A guard such as `require(left > 0, \"sold out\");` prevents the second sale. With no other activity, Maya keeps 5 Blue, the shop gains 3, the second buyer keeps their Blue, and zero seats remain. Each included sender pays its own ETH fee.",
+    "focus": "Spend 30 minutes drawing, 30 tracing, 30 writing checks and 30 repairing the first gap you find. Before Day 15, demonstrate each foundation lesson independently."
   },
   {
     "day": 15,
     "date": "2027-01-03",
     "weekday": "Sunday",
     "minutes": 120,
-    "phase": "Build & document",
-    "topic": "Choose the finance labs and toolchain",
-    "example": "Possible themes include escrow with a share vault, or a merchant refund contract with a fee splitter. Both can use local mock assets. These are alternatives to discuss.",
-    "practice": "First complete the project conversation. Once agreed, set up a local test runner, run its sample test, then write one page for each lab with actors, transitions, assumptions and invariants.",
-    "question": "Which rule needs onchain enforcement, and what can stay offchain?",
-    "bar": "A recorded choice, a passing local smoke test or explicit blocker, two scoped briefs and a defensible trust boundary.",
-    "ref": "eth",
-    "focus": "Reserve the first 20 minutes for the project decision. Choose the topic and tools with your coach only after the foundation checks."
+    "phase": "Financial labs",
+    "topic": "Choose your two financial labs",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security",
+      "foundry",
+      "hardhat"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Give each lab one purpose",
+        "body": "A financial workflow describes who may move value, when, and how much. Pick a first lab that makes permission or timing matter. Pick a second that forces a calculation in whole units. These choices let you practice two different skills in the 13 hours available for building."
+      },
+      {
+        "type": "text",
+        "title": "Consider the options",
+        "body": "An escrow holds funds until release or refund. A vault converts assets into shares. A refund contract limits how much a merchant can return. A splitter distributes one payment among recipients. Pick any two or use your own. The examples in the next lessons are separate practice cases you can adapt."
+      },
+      {
+        "type": "text",
+        "title": "Decide how to work locally",
+        "body": "Choose a local test environment such as Foundry or Hardhat, or another setup you already have. The compiler turns Solidity into executable instructions. The test runner creates a temporary blockchain and checks what your contracts do. Use simulated accounts and assets throughout. The project guide links to installation steps for each option."
+      },
+      {
+        "type": "diagram",
+        "title": "Record four choices",
+        "steps": [
+          [
+            "First workflow",
+            "Who controls one action?"
+          ],
+          [
+            "Second workflow",
+            "What value needs calculating?"
+          ],
+          [
+            "Local setup",
+            "Where will tests run?"
+          ],
+          [
+            "Demo",
+            "What result will you show for each lab?"
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "An example of a small enough task is to return unused workshop credits once. A buyer starts with 6 unused credits, receives 6 and cannot receive 6 again. One success and one refusal make the rule visible. Your chosen workflows can be entirely different."
+      },
+      {
+        "type": "check",
+        "body": "What makes “build a payment platform” too broad here?",
+        "answer": "There is no single result to verify. Pick one action, the person allowed to take it, the amount and a failure you can test.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What if you haven’t chosen tools yet?",
+        "answer": "Save a pause with the open question. Make the choice when you’re ready. You can review the guide without installing anything.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "After the first 14 lessons pass, use Record project choice. Write a brief for each workflow with starting amounts, one success, one failure and one rule that must always hold. Run one local example test and keep the output.",
+        "answer": "A complete start includes both workflows, your selected environment and a concrete demo. The test output should identify a test that actually ran. If setup is still pending, record the precise blocker and pause.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "You’ve reached the project decision. Which two financial actions would you like to build, and which local Solidity tools would you like to use? Pause here until you have chosen. Nothing has been selected for you.",
+    "example": "An example of a small enough task is to return unused workshop credits once. A buyer starts with 6 unused credits, receives 6 and cannot receive 6 again. One success and one refusal make the rule visible. Your chosen workflows can be entirely different.",
+    "question": "What makes “build a payment platform” too broad here?",
+    "practice": "After the first 14 lessons pass, use Record project choice. Write a brief for each workflow with starting amounts, one success, one failure and one rule that must always hold. Run one local example test and keep the output.",
+    "bar": "A complete start includes both workflows, your selected environment and a concrete demo. The test output should identify a test that actually ran. If setup is still pending, record the precise blocker and pause.",
+    "focus": "Reserve 20 minutes for your choices, 40 for the local environment, 45 for both briefs and 15 for a test and notes."
   },
   {
     "day": 16,
     "date": "2027-01-04",
     "weekday": "Monday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Lab A states and failing tests",
-    "example": "A rejected request should leave every relevant balance unchanged. A valid transition may transfer funds once.",
-    "practice": "Write the smallest failing test for the agreed happy path and two refusals. Declare state, events, custom errors and caller policy. Compare observed failures to intent.",
-    "question": "What would a passing test still fail to prove about money conservation?",
-    "bar": "Show three meaningful tests and a state diagram with forbidden edges. Explain the accounting invariant.",
-    "ref": "security",
-    "focus": "Describe a real time you avoided complexity in a production system."
+    "phase": "Financial labs",
+    "topic": "Lab A · Decide what is allowed",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Write down the conditions",
+        "body": "A state is a description of what is true now. A transition is a move to a new state. For Lab A, list the starting condition, authorized caller, action and outcome in a table. Include one final state from which the action cannot be repeated."
+      },
+      {
+        "type": "text",
+        "title": "Turn a refusal into a test",
+        "body": "A test sets up a starting situation, performs an action and checks the result. A negative test checks that a forbidden request fails. If your test reports an error because a file is missing, it hasn’t proved your rule. Confirm the reason for failure."
+      },
+      {
+        "type": "diagram",
+        "title": "From words to a test",
+        "steps": [
+          [
+            "Before",
+            "An award is available."
+          ],
+          [
+            "Caller",
+            "A stranger requests it."
+          ],
+          [
+            "Expected response",
+            "The request is rejected."
+          ],
+          [
+            "After",
+            "The award remains available."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Suppose only Maya may claim an award of 7 units. Start with 7 available and zero paid. Leo tries first. A useful test verifies that Leo gets nothing and that all 7 are still available for Maya. If Leo can empty the award, you have found a specific rule to implement."
+      },
+      {
+        "type": "check",
+        "body": "Why inspect the balance after a refusal?",
+        "answer": "A failure message alone may hide an incorrect result in a system that handles errors internally. Confirm that the funds and the right to claim are intact.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Which case checks that the action is still usable?",
+        "answer": "Run the authorized request after the refused one. It should work when all other conditions hold.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "For Lab A, draw at least three rows covering a permitted action, a wrong caller and a repeat. Write a local test for a missing rule. Record the exact failure before making the change.",
+        "answer": "Each row needs before and after amounts, caller and expected result. The test should run and fail on the missing behavior, then be ready to rerun after implementation.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Before writing a financial action, name a request that must be refused. That refusal tells you what the contract needs to remember.",
+    "example": "Suppose only Maya may claim an award of 7 units. Start with 7 available and zero paid. Leo tries first. A useful test verifies that Leo gets nothing and that all 7 are still available for Maya. If Leo can empty the award, you have found a specific rule to implement.",
+    "question": "Why inspect the balance after a refusal?",
+    "practice": "For Lab A, draw at least three rows covering a permitted action, a wrong caller and a repeat. Write a local test for a missing rule. Record the exact failure before making the change.",
+    "bar": "Each row needs before and after amounts, caller and expected result. The test should run and fail on the missing behavior, then be ready to rerun after implementation.",
+    "focus": "Keep the smallest failing example. You will use the same starting conditions on Day 17."
   },
   {
     "day": 17,
     "date": "2027-01-05",
     "weekday": "Tuesday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Lab A minimal contract",
-    "example": "A guarded transition checks who is acting and the current state before interacting with a dependency.",
-    "practice": "Implement the first valid transition and its rejections. Run focused tests and inspect the emitted values. Use a maintained token library if the chosen workflow needs it.",
-    "question": "Why is a successful external call insufficient evidence of the intended financial outcome?",
-    "bar": "Tests cover normal and forbidden paths. Explain actual versus requested movement and assumptions about the asset.",
-    "ref": "oz",
-    "focus": "Defend an implementation choice with a cost. Save the evidence."
+    "phase": "Financial labs",
+    "topic": "Lab A · Implement one action",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Represent the facts",
+        "body": "Choose only the stored values needed to decide whether the action is legal. A mapping associates a key with a value. For example, `mapping(address => uint256) public due;` stores a separate number for each address. An unused entry reads as zero."
+      },
+      {
+        "type": "text",
+        "title": "Check the caller and update once",
+        "body": "For a simple credit cancellation, the example below requires a nonzero credit tied to the caller. The fragment assumes the mapping above. It clears an internal credit only. A real payment would also need a checked transfer and a failure policy."
+      },
+      {
+        "type": "code",
+        "body": "function cancelMyCredit() external {\n    uint256 amount = due[msg.sender];\n    require(amount > 0, \"nothing due\");\n    due[msg.sender] = 0;\n}"
+      },
+      {
+        "type": "diagram",
+        "title": "One change",
+        "steps": [
+          [
+            "Find",
+            "Read the caller’s credit."
+          ],
+          [
+            "Check",
+            "A positive amount must exist."
+          ],
+          [
+            "Update",
+            "Clear only this caller’s entry."
+          ],
+          [
+            "Verify",
+            "Read both callers’ entries."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Maya has 6 units of credit and Leo has 4. Maya calls the function. The saved amounts become 0 and 4. A second call from Maya fails. Reading Leo’s balance catches a bug that clears the wrong address."
+      },
+      {
+        "type": "check",
+        "body": "Why read the value using the caller’s address?",
+        "answer": "This rule gives each caller power over only their own entry. A supplied address would require an additional authority check.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Has the example delivered 6 units to a wallet?",
+        "answer": "No. It only changes the contract’s own record. A payment needs separate evidence of delivery.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Implement your first Lab A transition. Run yesterday’s test, then add one authorized case. Compare the saved values with your hand calculation.",
+        "answer": "Keep the code change, the failing result from Day 16, the new passing output and a before-and-after table. Explain which check now enforces the rule and where the value ends up.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Read yesterday’s failing test. What is the smallest change that would enforce the rule it describes?",
+    "example": "Maya has 6 units of credit and Leo has 4. Maya calls the function. The saved amounts become 0 and 4. A second call from Maya fails. Reading Leo’s balance catches a bug that clears the wrong address.",
+    "question": "Why read the value using the caller’s address?",
+    "practice": "Implement your first Lab A transition. Run yesterday’s test, then add one authorized case. Compare the saved values with your hand calculation.",
+    "bar": "Keep the code change, the failing result from Day 16, the new passing output and a before-and-after table. Explain which check now enforces the rule and where the value ends up.",
+    "focus": "Use a local copy with imaginary units. If you get stuck, isolate the first line where the result differs."
   },
   {
     "day": 18,
     "date": "2027-01-06",
     "weekday": "Wednesday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Lab A completion and invariants",
-    "example": "Two valid-looking requests can conflict when one consumes a claim. A business deadline is evaluated at execution.",
-    "practice": "Complete the terminal path. Test a boundary, repeated call, wrong actor and failed dependency. Explain the strongest remaining assumption about the environment.",
-    "question": "If the external dependency fails, how would you ensure someone can retry or recover?",
-    "bar": "Demonstrate rollback or explicit recovery. Show balances and terminal state before and after a repeat.",
+    "phase": "Financial labs",
+    "topic": "Lab A · Can value move twice?",
     "ref": "security",
-    "focus": "Explain how you traced one failing test to its cause."
+    "refs": [
+      "security",
+      "erc20"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Name the rule that must hold",
+        "body": "An invariant is a statement that should remain true after every permitted action. In a closed exercise with no fees and a fixed initial deposit, the starting amount should equal what remains plus what has been paid out or refunded. Count each unit once."
+      },
+      {
+        "type": "text",
+        "title": "Test a sequence",
+        "body": "A sequence test runs several actions on the same contract without resetting it. A fresh test for each action could miss a second payout that depends on the first. Include one failed step between two valid steps."
+      },
+      {
+        "type": "diagram",
+        "title": "Account for 12 units",
+        "steps": [
+          [
+            "Start",
+            "12 held and 0 paid."
+          ],
+          [
+            "First payment",
+            "7 held and 5 paid."
+          ],
+          [
+            "Refused repeat",
+            "Still 7 held and 5 paid."
+          ],
+          [
+            "Final payment",
+            "0 held and 12 paid."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Imagine a grant of 12 split into two installments of 5 and 7. The first installment has its own identifier. A repeated request for that same installment should fail even when the contract still holds enough to pay 5 again. Checking only the total balance misses this rule."
+      },
+      {
+        "type": "check",
+        "body": "Can the total still equal 12 after paying the wrong person?",
+        "answer": "Yes. Conservation says where the quantity went in total. A separate permission rule must name the intended recipient.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "If a refused delivery reverses the whole action, what should remain?",
+        "answer": "The same outstanding claim and held balance as before that action. The caller’s network fee is separate.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Add a repeated-action test and an interrupted sequence to Lab A. Check conservation and recipient identity after every step. If fees exist, give them a separate column.",
+        "answer": "Show each state in order, including refusals. Tie the sum to the original funding and confirm that no completed claim can be paid again. State the assumptions that make your sum valid.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Your action works once. Now try it twice, change the order and make one delivery fail. Can you still account for every unit?",
+    "example": "Imagine a grant of 12 split into two installments of 5 and 7. The first installment has its own identifier. A repeated request for that same installment should fail even when the contract still holds enough to pay 5 again. Checking only the total balance misses this rule.",
+    "question": "Can the total still equal 12 after paying the wrong person?",
+    "practice": "Add a repeated-action test and an interrupted sequence to Lab A. Check conservation and recipient identity after every step. If fees exist, give them a separate column.",
+    "bar": "Show each state in order, including refusals. Tie the sum to the original funding and confirm that no completed claim can be paid again. State the assumptions that make your sum valid.",
+    "focus": "Finish Lab A’s smallest working path before adding extra features."
   },
   {
     "day": 19,
     "date": "2027-01-07",
     "weekday": "Thursday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Lab B accounting model",
-    "example": "A pool can allocate proportional shares, or a splitter can allocate integer proceeds. Either requires a stated rule for leftovers.",
-    "practice": "Use the second agreed lab. Derive expected outputs by hand for zero, tiny, normal and large values. Write failing tests before coding. Add a conservation check.",
-    "question": "Who receives the rounding difference, and when can it become material?",
-    "bar": "State units, rounding, residual ownership, bounds and the initialization rule. Include a hand-computed oracle for a test.",
+    "phase": "Financial labs",
+    "topic": "Lab B · Specify the arithmetic",
     "ref": "vault",
-    "focus": "Practice a story about a technical tradeoff and what you learned."
+    "refs": [
+      "vault",
+      "ozvault"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Choose the measurement",
+        "body": "Write the asset’s name and the smallest unit tracked by the contract. If two different assets appear, use separate columns. A rate needs units too, such as shares per deposited token. Adding unrelated quantities can produce a plausible but meaningless answer."
+      },
+      {
+        "type": "text",
+        "title": "Decide where the remainder goes",
+        "body": "Whole-number division of positive numbers rounds down. The remainder is the amount left after all complete groups are counted. Choose a rule for it, identify who benefits and show that repeated small operations cannot quietly consume the missing units."
+      },
+      {
+        "type": "diagram",
+        "title": "Divide 11 units among three people",
+        "steps": [
+          [
+            "Start",
+            "11 available."
+          ],
+          [
+            "Divide",
+            "Each receives 3."
+          ],
+          [
+            "Sum",
+            "9 distributed."
+          ],
+          [
+            "Remainder",
+            "2 stay recorded under the chosen rule."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "One possible policy holds the extra 2 for the next distribution. Another gives them to a named recipient. Those policies affect people differently. For a vault, the same issue appears when a deposit would buy less than one share. For your lab, specify a policy before coding."
+      },
+      {
+        "type": "check",
+        "body": "What is lost if the contract counts 11 paid but sends only 9?",
+        "answer": "Two units are left without a documented owner or purpose. Future accounting may treat them as unavailable.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What is the smallest useful test input?",
+        "answer": "Try zero, one base unit and the first value that changes the calculated output. Include one exact division as a control.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Write four hand-calculated cases for Lab B. Include zero, one smallest unit, an exact result and a result with a remainder. Document the expected rejection or recipient of every unit.",
+        "answer": "Each row needs named units, inputs, expected result, leftover and owner. For a ratio using a denominator, include a zero-denominator rule before doing division.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Before a contract divides any amount, decide what happens to the last indivisible unit. Your second lab begins with a calculation you can check by hand.",
+    "example": "One possible policy holds the extra 2 for the next distribution. Another gives them to a named recipient. Those policies affect people differently. For a vault, the same issue appears when a deposit would buy less than one share. For your lab, specify a policy before coding.",
+    "question": "What is lost if the contract counts 11 paid but sends only 9?",
+    "practice": "Write four hand-calculated cases for Lab B. Include zero, one smallest unit, an exact result and a result with a remainder. Document the expected rejection or recipient of every unit.",
+    "bar": "Each row needs named units, inputs, expected result, leftover and owner. For a ratio using a denominator, include a zero-denominator rule before doing division.",
+    "focus": "Keep the expected values outside your contract code so the implementation cannot generate its own answer key."
   },
   {
     "day": 20,
     "date": "2027-01-08",
     "weekday": "Friday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Lab B first working flow",
-    "example": "A preview estimates a result for the present state. The state can change before execution. A fee calculation can also depend on an explicit policy version.",
-    "practice": "Implement the smallest accounting path. Use an established standard when applicable. Compare actual balances to hand examples and add a boundary test.",
-    "question": "Which assumption could invalidate your calculation between preview and execution?",
-    "bar": "Explain precision, changes in state, chosen guardrails and library semantics. Demonstrate ordinary and boundary outcomes.",
-    "ref": "ozvault",
-    "focus": "Keep the working example small and label every simulated dependency."
+    "phase": "Financial labs",
+    "topic": "Lab B · Turn the calculation into code",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "vault",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Separate calculation from movement",
+        "body": "A Solidity function marked `pure` uses its inputs without reading or writing stored contract state. A `view` function can read state without changing it. If a quote depends on the current balance, a view function may fit. Apply the actual movement only after validating its conditions."
+      },
+      {
+        "type": "code",
+        "body": "function split(uint256 total, uint256 people)\n    public pure returns (uint256 each, uint256 rest)\n{\n    require(people > 0, \"empty group\");\n    return (total / people, total % people);\n}"
+      },
+      {
+        "type": "text",
+        "title": "Read the two answers",
+        "body": "Here `/` gives the whole-number result and `%` gives the remainder. Returning both makes the leftover visible. Your project may have a different formula. Recalculate from current values at execution time when a quote can change."
+      },
+      {
+        "type": "diagram",
+        "title": "Test the math before moving funds",
+        "steps": [
+          [
+            "Inputs",
+            "14 units and 4 people."
+          ],
+          [
+            "Calculate",
+            "3 each, 2 remaining."
+          ],
+          [
+            "Rebuild",
+            "4 × 3 + 2 equals 14."
+          ],
+          [
+            "Apply",
+            "Record the chosen result once."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "A group of five splitting only two units receives zero each and leaves two. The calculation is correct, yet the action may be pointless. Decide whether the contract must refuse this case or retain the full amount."
+      },
+      {
+        "type": "check",
+        "body": "Why check the number of people first?",
+        "answer": "Zero people makes the division undefined. An explicit guard describes the broken rule to the caller.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Could the user receive a different result from a prior quote?",
+        "answer": "Yes, when the quote depends on values that have changed. Recompute using current state and enforce any minimum the user agreed to.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Implement your Lab B calculation and one action that uses it. Run the four hand-calculated cases from Day 19 plus a case just below a boundary.",
+        "answer": "Compare actual and expected numbers for every row. Show that the action changes balances exactly once and records or rejects any remainder according to yesterday’s policy.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A calculation is easier to check when you can ask for the result without moving any value. Build that part first.",
+    "example": "A group of five splitting only two units receives zero each and leaves two. The calculation is correct, yet the action may be pointless. Decide whether the contract must refuse this case or retain the full amount.",
+    "question": "Why check the number of people first?",
+    "practice": "Implement your Lab B calculation and one action that uses it. Run the four hand-calculated cases from Day 19 plus a case just below a boundary.",
+    "bar": "Compare actual and expected numbers for every row. Show that the action changes balances exactly once and records or rejects any remainder according to yesterday’s policy.",
+    "focus": "If the output differs, find the first incorrect unit or operation before editing the formula."
   },
   {
     "day": 21,
     "date": "2027-01-09",
     "weekday": "Saturday",
     "minutes": 120,
-    "phase": "Build & document",
-    "topic": "Two-lab integration",
-    "example": "A service can read the right event from the wrong token or network. An end-to-end check compares intended party, asset, amount, contract and outcome.",
-    "practice": "Finish Lab B. Run both local test suites. Capture a local receipt and state change per workflow. Explain how a client could reconcile each independently.",
-    "question": "What facts must the service verify before recording a financial effect?",
-    "bar": "Produce a repeatable evidence bundle for both workflows. Identify trusted inputs, event scope, rounding and a negative test.",
-    "ref": "erc20",
-    "focus": "Reserve 20 minutes for test results and evidence capture. Prioritize one complete flow."
+    "phase": "Financial labs",
+    "topic": "Check both labs from a clean start",
+    "ref": "rpc",
+    "refs": [
+      "rpc",
+      "sol",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Make the start repeatable",
+        "body": "A fixture is a setup routine that creates the starting conditions for a test. Give named local accounts known balances and create fresh contract instances. State which permissions exist before the action. Each independent test should set up what it needs."
+      },
+      {
+        "type": "text",
+        "title": "Use more than one observation",
+        "body": "A Solidity event is a named record emitted during execution. A successful call can leave its event in the receipt. Read the event alongside the relevant balances and saved state. That lets you find cases where the contract announces the right amount but records the wrong one."
+      },
+      {
+        "type": "code",
+        "body": "event Credited(address indexed owner, uint256 units);\n// Inside a function, after a successful update\nemit Credited(msg.sender, 4);"
+      },
+      {
+        "type": "diagram",
+        "title": "Follow one local request",
+        "steps": [
+          [
+            "Set up",
+            "Maya starts with zero credit."
+          ],
+          [
+            "Call",
+            "Record 4 units for Maya."
+          ],
+          [
+            "Observe",
+            "Find the event for Maya and 4."
+          ],
+          [
+            "Verify",
+            "Read her saved balance and another account."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Suppose the event says Maya gained 4, but reading the contract shows Leo gained 4. A check that only found the event would pass. Looking up both balances exposes the mistake. The word `indexed` makes the owner easier to filter for in logs."
+      },
+      {
+        "type": "check",
+        "body": "Must the two labs share a contract or account?",
+        "answer": "No. Reproduce both from clean starting conditions. Connect them only if your chosen workflows actually require it.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "A test passes only when another test runs first. Where should you look?",
+        "answer": "Check the setup for inherited balances, permissions, dates or old contract addresses. Declare each dependency in the fixture.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Run each lab alone from a clean start. Run the two in reverse order. Record one successful action and one refusal per lab with the relevant saved values, balances and logs when present.",
+        "answer": "Explain each result without relying on the other lab’s leftover state. A reverted top-level action leaves no lasting logs from that failed execution. List any required dependency explicitly.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "You ran a test successfully yesterday. Can someone reproduce it today without relying on a balance left behind by a previous run?",
+    "example": "Suppose the event says Maya gained 4, but reading the contract shows Leo gained 4. A check that only found the event would pass. Looking up both balances exposes the mistake. The word `indexed` makes the owner easier to filter for in logs.",
+    "question": "Must the two labs share a contract or account?",
+    "practice": "Run each lab alone from a clean start. Run the two in reverse order. Record one successful action and one refusal per lab with the relevant saved values, balances and logs when present.",
+    "bar": "Explain each result without relying on the other lab’s leftover state. A reverted top-level action leaves no lasting logs from that failed execution. List any required dependency explicitly.",
+    "focus": "Spend 40 minutes per lab, 25 on order changes and 15 recording the steps."
   },
   {
     "day": 22,
     "date": "2027-01-10",
     "weekday": "Sunday",
     "minutes": 120,
-    "phase": "Build & document",
-    "topic": "Risk review and financial tests",
-    "example": "A one-unit error repeated across many operations can break a financial invariant. Roles and time boundaries can be as important as amounts.",
-    "practice": "Run a small deterministic set of varied input sequences. Test conservation, unauthorized paths and rollback. Record two risks and residual limitations. Explain one alternative implementation.",
-    "question": "Which invariant should still hold after any permitted sequence of operations?",
-    "bar": "Exhibit a convincing test and reasoning, explain limits of samples and include a reproducible failing counterexample to a wrong assumption.",
+    "phase": "Financial labs",
+    "topic": "Test what happens when things go wrong",
     "ref": "security",
-    "focus": "Rehearse a three-minute demo without reading code. Explain an edge case from the user’s perspective."
+    "refs": [
+      "security",
+      "oz"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Find the assumptions",
+        "body": "List who can call each action, which token or contract it trusts, and which values must remain in range. A boundary is an input where the expected result changes. Use the last allowed value and the first refused value on opposite sides of it."
+      },
+      {
+        "type": "text",
+        "title": "Simulate failure locally",
+        "body": "A mock is a small stand-in whose behavior you control. A mock token can return false, or a mock receiver can reject a delivery. Use your chosen local environment. Set the expected result before running the test. If a payment fails, verify whether it remains safe to retry."
+      },
+      {
+        "type": "diagram",
+        "title": "Failure and recovery",
+        "steps": [
+          [
+            "Available",
+            "9 units owed."
+          ],
+          [
+            "Refusal",
+            "The local receiver rejects delivery."
+          ],
+          [
+            "Check",
+            "All 9 remain claimable under this policy."
+          ],
+          [
+            "Retry",
+            "A successful delivery clears the claim once."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "A contract accepts a claim through time 500 inclusive. Try 499, 500 and 501. At 500 the claim should still work. If the contract uses a strict less-than check, the test at exactly 500 exposes the error. Reset between cases so a previous claim cannot block a later test."
+      },
+      {
+        "type": "check",
+        "body": "Why test a failed delivery followed by a real retry?",
+        "answer": "A failure might leave funds intact but lock the only action that can deliver them. A retry tests recovery.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Why should the expected result be written first?",
+        "answer": "It keeps the intended rule independent of whatever the current code happens to do.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "For each lab, run a permission test and a boundary test. For a lab that calls another contract, also simulate a refused call and a retry. If neither does, use an invalid input followed by a valid action.",
+        "answer": "Keep the relevant before and after values, the test output and a sentence explaining why each result follows the rule. An unresolved lost or duplicate payment needs a fix and a fresh run.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A lab may work for one cooperative account. What should happen when a recipient refuses delivery or an input is just beyond a limit?",
+    "example": "A contract accepts a claim through time 500 inclusive. Try 499, 500 and 501. At 500 the claim should still work. If the contract uses a strict less-than check, the test at exactly 500 exposes the error. Reset between cases so a previous claim cannot block a later test.",
+    "question": "Why test a failed delivery followed by a real retry?",
+    "practice": "For each lab, run a permission test and a boundary test. For a lab that calls another contract, also simulate a refused call and a retry. If neither does, use an invalid input followed by a valid action.",
+    "bar": "Keep the relevant before and after values, the test output and a sentence explaining why each result follows the rule. An unresolved lost or duplicate payment needs a fix and a fresh run.",
+    "focus": "Use the first hour for tests. Use the second to fix the most important error and repeat the sequence."
   },
   {
     "day": 23,
     "date": "2027-01-11",
     "weekday": "Monday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Contract design review",
-    "example": "When product wants a new administrator action, its blast radius may outweigh its convenience.",
-    "practice": "Draft a brief contract decision record about permissions, upgrade path or immutability. Explain how to handle a paused dependency and test one recovery route.",
-    "question": "If a privileged actor disappears, what can still happen and what gets stuck?",
-    "bar": "Name permissions, asset access, liveness consequences and mitigation. State what is outside this local exercise.",
+    "phase": "Financial labs",
+    "topic": "Review who controls the funds",
     "ref": "security",
-    "focus": "Explain a genuine disagreement with a teammate and how you resolved it."
+    "refs": [
+      "security",
+      "erc20"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Mark each source of authority",
+        "body": "Write every action that moves value. Next to it, name the caller, the check that permits the action and the recipient. A privileged role is an address allowed to do something most users cannot. Explain why each extra permission exists."
+      },
+      {
+        "type": "text",
+        "title": "Draw the trust boundary",
+        "body": "A trust boundary is a point where your contract must rely on another party or program. For example, a token may report success while charging a transfer fee. If the contract credits the requested amount, compare that with what actually arrived. State which tokens the exercise supports."
+      },
+      {
+        "type": "diagram",
+        "title": "Trace a deposit",
+        "steps": [
+          [
+            "Requested",
+            "A depositor asks to move 10."
+          ],
+          [
+            "External behavior",
+            "The example token takes 1 as a fee."
+          ],
+          [
+            "Received",
+            "The contract receives 9."
+          ],
+          [
+            "Decision",
+            "Account for 9 under a suitable policy or reject unsupported assets."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "Suppose a lab credits 10 redeemable units after receiving only 9. Its claims now exceed its holdings by 1. A clear restriction to the intended mock asset plus a verified assumption can keep a small lab understandable. Describe what a different asset would require."
+      },
+      {
+        "type": "check",
+        "body": "Would checking just the caller prevent this shortfall?",
+        "answer": "No. A permitted caller can still supply an asset with unexpected transfer behavior. Check asset assumptions separately.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Who can stop a payout if the only authorized signer disappears?",
+        "answer": "That role becomes a point of dependency. Document any alternate route or state that the current design lacks one.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Annotate both lab diagrams with every value-moving action, caller, recipient, external dependency and control. Find one assumption that would break each lab and add a test or scope limit.",
+        "answer": "The review should point to an actual check or observed behavior for each permission. Name the remaining risk in plain language, including who would be affected.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "A working demo still depends on people and programs. Identify exactly who can cause money to move, stop moving or go to the wrong place.",
+    "example": "Suppose a lab credits 10 redeemable units after receiving only 9. Its claims now exceed its holdings by 1. A clear restriction to the intended mock asset plus a verified assumption can keep a small lab understandable. Describe what a different asset would require.",
+    "question": "Would checking just the caller prevent this shortfall?",
+    "practice": "Annotate both lab diagrams with every value-moving action, caller, recipient, external dependency and control. Find one assumption that would break each lab and add a test or scope limit.",
+    "bar": "The review should point to an actual check or observed behavior for each permission. Name the remaining risk in plain language, including who would be affected.",
+    "focus": "Pick the most consequential unsupported case for tomorrow’s demonstration."
   },
   {
     "day": 24,
     "date": "2027-01-12",
     "weekday": "Tuesday",
     "minutes": 60,
-    "phase": "Build & document",
-    "topic": "Contract portfolio defense",
-    "example": "An interviewer should be able to reproduce a claim using an exact command and expected assertion.",
-    "practice": "Write concise run instructions and a table of invariants linked to tests. Re-run from a clean local process, state tool versions and mark unfinished work. Rehearse a two-minute defense of each lab.",
-    "question": "What did your tests establish and what would you require before trusting this with real funds?",
-    "bar": "Separate local observations from untested assumptions. Cite two passing checks and a material limitation.",
-    "ref": "oz",
-    "focus": "Freeze scope. Separate tested behavior, simulated infrastructure and production proposals."
+    "phase": "Financial labs",
+    "topic": "Demonstrate both contracts",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Show one complete change",
+        "body": "Choose a small input that makes the rule visible. Give the starting balances and name the caller. Predict the result, run the local test and read the resulting state. Keep one refusal nearby to show where the allowed behavior ends."
+      },
+      {
+        "type": "text",
+        "title": "Explain the limit of the evidence",
+        "body": "A passing case proves what happened for that input and setup. A stronger demonstration changes an amount or permission and shows the expected consequence. State which token behavior, date rule or external failure you have not tested."
+      },
+      {
+        "type": "diagram",
+        "title": "Structure your demonstration",
+        "steps": [
+          [
+            "Rule",
+            "One claim per address."
+          ],
+          [
+            "Evidence",
+            "Show the first claim succeeding."
+          ],
+          [
+            "Counterexample",
+            "Try an immediate second claim."
+          ],
+          [
+            "Limit",
+            "Explain what happens for a different address."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "A reward demo shows Maya claiming 4 once. Another request from her address fails. Leo can also claim 4. That proves a per-address rule in this setup. It cannot establish that every human can claim only once because one person can control several addresses."
+      },
+      {
+        "type": "check",
+        "body": "Which result would expose a misleading “one per person” claim?",
+        "answer": "A second address controlled by the same person could also claim. The contract sees addresses.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What if a test is described in your notes but you never ran it?",
+        "answer": "Label it as planned. Keep actual output separate from predicted behavior.",
+        "title": "Self-check 2"
+      },
+      {
+        "type": "practice",
+        "body": "Create projects/Demo.md with the local setup, test commands, one success, one refusal and an explicit limit for each lab. Give a two-minute explanation of each, then repeat one case with a new input.",
+        "answer": "A reader should be able to reproduce both demonstrations, trace each amount and find the line that enforces the rule. Keep any failing result visible until it has been repaired and rerun.",
+        "title": "Try it yourself"
+      }
+    ],
+    "intro": "Can someone follow your demonstration from the first balance to the final result without trusting your narration?",
+    "example": "A reward demo shows Maya claiming 4 once. Another request from her address fails. Leo can also claim 4. That proves a per-address rule in this setup. It cannot establish that every human can claim only once because one person can control several addresses.",
+    "question": "Which result would expose a misleading “one per person” claim?",
+    "practice": "Create projects/Demo.md with the local setup, test commands, one success, one refusal and an explicit limit for each lab. Give a two-minute explanation of each, then repeat one case with a new input.",
+    "bar": "A reader should be able to reproduce both demonstrations, trace each amount and find the line that enforces the rule. Keep any failing result visible until it has been repaired and rerun.",
+    "focus": "Budget 20 minutes per lab and 20 for the independent rerun. Keep this evidence for the technical rounds."
   },
   {
     "day": 25,
     "date": "2027-01-13",
     "weekday": "Wednesday",
     "minutes": 60,
-    "phase": "Interview loops",
-    "topic": "Live Solidity exercise",
-    "example": "Before the clock, rehearse explaining a state transition using a different example from the assessment.",
-    "practice": "Take a fresh 40-minute exercise with a tiny interface, explicit roles and a boundary case. Use the remainder for review. Keep the first attempt independent.",
-    "question": "Which assumption did you clarify first and what test would catch the most expensive error?",
-    "bar": "Accurate code, caller and state checks, boundary test, clear explanation of gas or execution semantics.",
-    "ref": "chainlink",
-    "focus": "Use an unseen prompt. Save questions about your approach for the debrief."
+    "phase": "Technical interviews",
+    "topic": "Solidity round · One claim per address",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Prepare the smallest rule",
+        "body": "Identify a fact that must survive separate calls. A mapping from addresses to booleans can remember which addresses already claimed. Decide who marks eligibility and whether a grant should be recorded before making any outside call."
+      },
+      {
+        "type": "text",
+        "title": "Warm up with a different case",
+        "body": "Suppose a visitor can check in once per event. A single global boolean closes check-in for everyone after the first visitor. A per-address boolean allows different visitors. If there are multiple events, include the event identifier in the saved record."
+      },
+      {
+        "type": "diagram",
+        "title": "Trace the warm-up",
+        "steps": [
+          [
+            "Maya arrives",
+            "Record her address for event 1."
+          ],
+          [
+            "Leo arrives",
+            "His own entry is unused."
+          ],
+          [
+            "Maya returns",
+            "Her entry blocks the repeat."
+          ],
+          [
+            "Another event",
+            "A separately keyed entry starts unused."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "For two events, record entries for (event 1, Maya) and (event 2, Maya). Each entry can change once. This gives you a way to reason about which facts belong together before writing the contract in your round."
+      },
+      {
+        "type": "practice",
+        "body": "Set 40 minutes. Implement a local Solidity contract whose creator selects eligible addresses before a fixed deadline. Each eligible address may claim 7 internal credits once before the deadline. Include a changed requirement after the first version, allowing a claim at the exact deadline. Run tests.",
+        "answer": "Look for a creator check, a separate eligibility record, persistent per-address claim status, a precise time comparison and a 7-unit increase only on success. Test an outsider, two eligible addresses, a repeat, and just before, at and after the deadline using fresh fixtures. Change the boundary from < to <= for the revised claim rule.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "Why might an address with zero remaining credits still need a claimed flag?",
+        "answer": "If credits can be spent, a zero balance could mean either never claimed or already spent. Claim history must survive spending.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Would a single flag for the whole contract pass the two-user test?",
+        "answer": "No. The first successful user would block the second eligible user.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "A contract grants a fixed number of practice credits to each eligible address. How would you stop the same address from claiming twice?",
+    "example": "For two events, record entries for (event 1, Maya) and (event 2, Maya). Each entry can change once. This gives you a way to reason about which facts belong together before writing the contract in your round.",
+    "practice": "Set 40 minutes. Implement a local Solidity contract whose creator selects eligible addresses before a fixed deadline. Each eligible address may claim 7 internal credits once before the deadline. Include a changed requirement after the first version, allowing a claim at the exact deadline. Run tests.",
+    "bar": "Look for a creator check, a separate eligibility record, persistent per-address claim status, a precise time comparison and a 7-unit increase only on success. Test an outsider, two eligible addresses, a repeat, and just before, at and after the deadline using fresh fixtures. Change the boundary from < to <= for the revised claim rule.",
+    "question": "Why might an address with zero remaining credits still need a claimed flag?",
+    "focus": "Use 10 minutes for the warm-up, 40 for the round and 10 to compare your evidence. Keep every answer closed until you finish the round."
   },
   {
     "day": 26,
     "date": "2027-01-14",
     "weekday": "Thursday",
     "minutes": 60,
-    "phase": "Interview loops",
-    "topic": "Financial code review",
-    "example": "A small error in units can survive a positive-path test.",
-    "practice": "Inspect the supplied amount exercise or an unfamiliar change to your lab. Explain a failing case, write the test and fix the smallest responsible function. Judge an AI-proposed shortcut after your attempt.",
-    "question": "How would you show that the fix preserves legitimate inputs?",
-    "bar": "Identify cause, demonstrate failure and recovery, explain integer safety and limitations.",
-    "ref": "coin",
-    "focus": "Start independently and then critique an AI suggestion. Ask the recruiter about tool policies in real interviews."
+    "phase": "Technical interviews",
+    "topic": "Debug a Solidity refund",
+    "ref": "sol",
+    "refs": [
+      "sol",
+      "security",
+      "contracts"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Read the intended rule first",
+        "body": "A partial refund consumes part of a remaining entitlement. The second request has to fit what is left. Track the total originally paid and the amount already returned separately. All numbers in this exercise are internal practice credits."
+      },
+      {
+        "type": "text",
+        "title": "Warm up with a different amount",
+        "body": "With 20 paid and 5 already returned, only 15 remain. A new request for 15 fits exactly. A request for 16 is too large even though it is smaller than the original 20. Read the following deliberately faulty fragment before opening the checks."
+      },
+      {
+        "type": "code",
+        "body": "uint256 public paid = 10;\nuint256 public returned;\nfunction refund(uint256 units) external {\n    require(units > 0 && units <= paid, \"bad amount\");\n    returned += units;\n}"
+      },
+      {
+        "type": "diagram",
+        "title": "Trace the evidence",
+        "steps": [
+          [
+            "Setup",
+            "One fictional order with 10 paid."
+          ],
+          [
+            "First request",
+            "Try 6 units."
+          ],
+          [
+            "Second request",
+            "Try another 6 without resetting."
+          ],
+          [
+            "Compare",
+            "Measure the total against the original 10."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "A separate example order paid 12 units. An earlier refund of 9 leaves 3. A future request for 4 should fail without changing the already returned amount. A test should check both the response and the saved total."
+      },
+      {
+        "type": "practice",
+        "body": "In 40 minutes, reproduce the bug using practice/Refund.sol or the fragment above. Predict the first wrong value. Add a test, fix the condition and rerun. Then review a proposed alternative that silently reduces oversized refunds to the remaining amount.",
+        "answer": "The original second request passes and produces 12. Keep the positive check and require `units <= paid - returned` under the maintained rule returned ≤ paid. With 6 already returned, reject 6, allow exactly 4 and refuse any further positive request. Silent reduction changes the stated requirement to reject oversized requests. This fixture intentionally models one order without real transfers.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "What does a fresh contract for each call hide?",
+        "answer": "It discards the previous refund. The bug requires two calls using the same saved total.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "Would simply changing <= to < solve the problem?",
+        "answer": "No. Both requests for 6 are still smaller than 10. The guard must take the earlier refund into account.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "A buyer paid 10 units. They ask for 6 back, then another 6. A refund contract should never return more than the original payment. Find where its reasoning breaks.",
+    "example": "A separate example order paid 12 units. An earlier refund of 9 leaves 3. A future request for 4 should fail without changing the already returned amount. A test should check both the response and the saved total.",
+    "practice": "In 40 minutes, reproduce the bug using practice/Refund.sol or the fragment above. Predict the first wrong value. Add a test, fix the condition and rerun. Then review a proposed alternative that silently reduces oversized refunds to the remaining amount.",
+    "bar": "The original second request passes and produces 12. Keep the positive check and require `units <= paid - returned` under the maintained rule returned ≤ paid. With 6 already returned, reject 6, allow exactly 4 and refuse any further positive request. Silent reduction changes the stated requirement to reject oversized requests. This fixture intentionally models one order without real transfers.",
+    "question": "What does a fresh contract for each call hide?",
+    "focus": "Use a fresh local instance for each independent sequence. Record the failing trace before the fix and the passing trace afterward."
   },
   {
     "day": 27,
     "date": "2027-01-15",
     "weekday": "Friday",
     "minutes": 60,
-    "phase": "Interview loops",
-    "topic": "DeFi and EVM oral exam",
-    "example": "An interviewer may move from a vault calculation to the assumptions behind that calculation.",
-    "practice": "Answer one question at a time on EVM storage, transaction failure, token units, shares, oracle data, AMM prices and finality. Revisit one missed answer with new numbers.",
-    "question": "Which input can be structurally valid yet economically misleading?",
-    "bar": "Accurate units and arithmetic, a clear trust boundary and an explicit limit to the simplified model.",
+    "phase": "Technical interviews",
+    "topic": "Explain a vault calculation aloud",
     "ref": "vault",
-    "focus": "Practice with a fresh prompt. Record the decision you found hardest to justify."
+    "refs": [
+      "vault",
+      "ozvault",
+      "oracle"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Make both quantities visible",
+        "body": "State the starting assets, number of shares and who owns them. Specify the unit and rounding direction. Explain why a price supplied by an outside service is a separate assumption from the internal ratio of assets to shares."
+      },
+      {
+        "type": "text",
+        "title": "Warm up with equal groups",
+        "body": "A vault holds 60 asset units and has 20 shares. Each share represents 3 units in this simplified model. Redeeming 4 shares yields 12 units. If a fee applies, describe its rule before quoting what someone receives."
+      },
+      {
+        "type": "diagram",
+        "title": "Read the ratio",
+        "steps": [
+          [
+            "Assets",
+            "60 asset units."
+          ],
+          [
+            "Shares",
+            "20 outstanding."
+          ],
+          [
+            "Ownership",
+            "4 shares are one fifth."
+          ],
+          [
+            "Redemption",
+            "One fifth of 60 gives 12."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "A separate price feed values one asset unit at 2 payment units. The expected 12 assets would be worth 24 payment units at that price. If the feed is too old, the asset count can still be computed under this model while the external valuation needs new evidence."
+      },
+      {
+        "type": "practice",
+        "body": "Give an unaided explanation using 90 assets and 24 shares. Quote a deposit of 8 with whole shares rounded down, then a redemption of 3 using the updated totals. Change the deposit to 1 on a fresh vault. Explain the zero-share policy and what a stale external price would affect.",
+        "answer": "8 × 24 ÷ 90 gives 2 whole shares. Totals become 98 and 26. Returning 3 shares from a holder who has at least 3 yields 11 assets rounded down. A fresh deposit of 1 gives zero shares and should be refused under the exercise policy. An old price weakens the external valuation. It does not alter this simple internal ratio.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "Can the new depositor alone redeem 3 immediately?",
+        "answer": "Only if they already owned at least one additional share. This deposit issued just 2. State whose shares are being redeemed.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What additional rule is needed if both initial totals are zero?",
+        "answer": "Specify the starting conversion, precision and protections of that particular implementation before quoting a first deposit.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "You have to describe a vault to someone who has never owned a share. Can they predict their result from your explanation?",
+    "example": "A separate price feed values one asset unit at 2 payment units. The expected 12 assets would be worth 24 payment units at that price. If the feed is too old, the asset count can still be computed under this model while the external valuation needs new evidence.",
+    "practice": "Give an unaided explanation using 90 assets and 24 shares. Quote a deposit of 8 with whole shares rounded down, then a redemption of 3 using the updated totals. Change the deposit to 1 on a fresh vault. Explain the zero-share policy and what a stale external price would affect.",
+    "bar": "8 × 24 ÷ 90 gives 2 whole shares. Totals become 98 and 26. Returning 3 shares from a holder who has at least 3 yields 11 assets rounded down. A fresh deposit of 1 gives zero shares and should be refused under the exercise policy. An old price weakens the external valuation. It does not alter this simple internal ratio.",
+    "question": "Can the new depositor alone redeem 3 immediately?",
+    "focus": "Use 10 minutes to warm up, 25 for the explanation, 15 for changed inputs and 10 for an independent correction."
   },
   {
     "day": 28,
     "date": "2027-01-16",
     "weekday": "Saturday",
     "minutes": 120,
-    "phase": "Interview loops",
-    "topic": "Wallet and chain integration",
-    "example": "A support team sees a transaction hash but cannot find a matching credit.",
-    "practice": "Use 45 minutes on an unseen integration incident, 35 on a code trace and 40 on debrief and repair. Include provider failure, authorization and canonical event identity.",
-    "question": "How do you distinguish waiting for confirmation from an internal processing failure?",
-    "bar": "Follow evidence in order. Explain status, data provenance, reprocessing and safe customer communication.",
-    "ref": "privy",
-    "focus": "Use the last ten minutes of feedback to practice recruiter questions about location and employer support."
+    "phase": "Technical interviews",
+    "topic": "Investigate a missing token payment",
+    "ref": "rpc",
+    "refs": [
+      "rpc",
+      "erc20",
+      "finality"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Reconstruct the observations",
+        "body": "Start with the intended network, token address, sender, destination and amount in base units. Write down which facts came from the user and which came from a node. Follow the transaction by its hash and identify the block by its hash as well as its number."
+      },
+      {
+        "type": "text",
+        "title": "Warm up with a harmless mismatch",
+        "body": "A transfer is for 4 tokens with two decimal places. One screen reads 400 base units. Another reads 4.00. Both can be right. Make sure you are comparing the same units before treating this as a missing payment."
+      },
+      {
+        "type": "diagram",
+        "title": "Evidence in order",
+        "steps": [
+          [
+            "Identity",
+            "Check network and token address."
+          ],
+          [
+            "Inclusion",
+            "Read receipt and block hash."
+          ],
+          [
+            "Effect",
+            "Inspect exact recipient and base units."
+          ],
+          [
+            "Stability",
+            "Check current chain and required finality."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "On a separate transfer, a receipt initially belongs to block 70 with hash A. The current block 70 has hash B. The old observation no longer establishes a current payment. Read the transaction again before treating a retry as safe."
+      },
+      {
+        "type": "practice",
+        "body": "Run a 60-minute investigation. Expected payment is 2 Blue tokens to Leo with six decimals. The current receipt succeeds. A log shows 2,000,000 units to Leo, but its emitting address is Green. Halfway through, replace the receipt’s block with a competing block. Explain what you know, what you would query and whether a new payment is justified.",
+        "answer": "The amount matches the scale but the emitter is wrong. Check all logs and Blue balances on the intended chain. A replacement block makes the original evidence stale. Re-query the hash, sender’s sequence and current chain, then verify the intended effect and settlement policy. Avoid paying again while the outcome is unknown.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "Which observation could establish that a different asset moved?",
+        "answer": "A movement recorded by the verified Green contract together with the corresponding balance change for that asset.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "What if Blue arrives later in another block?",
+        "answer": "Match that current effect to the original intent and avoid duplicate credit. Confirm it meets the required finality before calling it settled.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "A wallet displays a successful payment. Leo says he has received nothing. Your task is to decide exactly which part of that statement the evidence supports.",
+    "example": "On a separate transfer, a receipt initially belongs to block 70 with hash A. The current block 70 has hash B. The old observation no longer establishes a current payment. Read the transaction again before treating a retry as safe.",
+    "practice": "Run a 60-minute investigation. Expected payment is 2 Blue tokens to Leo with six decimals. The current receipt succeeds. A log shows 2,000,000 units to Leo, but its emitting address is Green. Halfway through, replace the receipt’s block with a competing block. Explain what you know, what you would query and whether a new payment is justified.",
+    "bar": "The amount matches the scale but the emitter is wrong. Check all logs and Blue balances on the intended chain. A replacement block makes the original evidence stale. Re-query the hash, sender’s sequence and current chain, then verify the intended effect and settlement policy. Avoid paying again while the outcome is unknown.",
+    "question": "Which observation could establish that a different asset moved?",
+    "focus": "Spend 20 minutes preparing the records, 60 investigating, 20 drawing a new branch and 20 comparing your explanation with the evidence."
   },
   {
     "day": 29,
     "date": "2027-01-17",
     "weekday": "Sunday",
     "minutes": 120,
-    "phase": "Interview loops",
-    "topic": "Smart contract and DeFi round",
-    "example": "A reviewer can ask for an accounting change and then probe how it affects old assumptions.",
-    "practice": "Do a 60-minute unseen Solidity task, a 30-minute project defense and 30 minutes of feedback. Explain units, access, rounding, external interactions and testing.",
-    "question": "How would your most important property survive a change in token behavior?",
-    "bar": "Show an independent implementation and a negative test. Explain unsupported tokens or assumptions and one restriction you would enforce.",
-    "ref": "uni",
-    "focus": "Update your scorecard. Separate gaps in skills, demo evidence and professional experience."
+    "phase": "Technical interviews",
+    "topic": "Design and test a capped payout",
+    "ref": "security",
+    "refs": [
+      "security",
+      "sol",
+      "erc20"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Start with an accounting rule",
+        "body": "Divide the fund into paid, outstanding and unallocated amounts. The sum must equal the starting fund if no extra units enter. Write down when amounts move between columns. Give every leftover unit an owner."
+      },
+      {
+        "type": "text",
+        "title": "Warm up with a smaller model",
+        "body": "Take a fund of 9 divided equally between two people. Each may claim 4. The remaining 1 stays reserved. After one person claims, 4 is paid, 4 is outstanding and 1 remains reserved. The sum is still 9."
+      },
+      {
+        "type": "diagram",
+        "title": "Three amounts to watch",
+        "steps": [
+          [
+            "Before",
+            "0 paid, 8 due and 1 reserved."
+          ],
+          [
+            "One claim",
+            "4 paid, 4 due and 1 reserved."
+          ],
+          [
+            "Refused repeat",
+            "All three totals unchanged."
+          ],
+          [
+            "Both claims",
+            "8 paid, 0 due and 1 reserved."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "If the second payment fails, marking that person paid would leave a mismatch. Under a policy that reverts the whole failed claim, the earlier successful claim stays complete and the second person can retry. Each claim has its own transaction."
+      },
+      {
+        "type": "practice",
+        "body": "Use 75 minutes. Design and implement a local distribution of 17 practice units among three distinct eligible addresses. Use equal whole shares, reserve the remainder for a named owner, forbid duplicate claims and close claims at a stated time. Then simulate a refused delivery or an invalid transfer and show a safe retry.",
+        "answer": "Each recipient may take 5 and the owner has a separate 2-unit remainder. Verify recipient identity, duplicate prevention, a precise deadline, and a policy for any unclaimed amount after expiry. Test that the remainder cannot consume outstanding claims. Demonstrate a failed attempt and successful recovery without exceeding 17.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "Three entries include the same address twice. Why does that matter?",
+        "answer": "A single claimed flag per address could leave a share stranded. Reject duplicate entries during setup or define how entitlements are combined.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "After two claims succeed and a third fails, what should the three columns show?",
+        "answer": "10 paid, 5 still due and 2 reserved, assuming failed delivery reverts the claim.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "A small fund pays several recipients. Its total is fixed. How will you make sure no caller can take another person’s share or spend the fund twice?",
+    "example": "If the second payment fails, marking that person paid would leave a mismatch. Under a policy that reverts the whole failed claim, the earlier successful claim stays complete and the second person can retry. Each claim has its own transaction.",
+    "practice": "Use 75 minutes. Design and implement a local distribution of 17 practice units among three distinct eligible addresses. Use equal whole shares, reserve the remainder for a named owner, forbid duplicate claims and close claims at a stated time. Then simulate a refused delivery or an invalid transfer and show a safe retry.",
+    "bar": "Each recipient may take 5 and the owner has a separate 2-unit remainder. Verify recipient identity, duplicate prevention, a precise deadline, and a policy for any unclaimed amount after expiry. Test that the remainder cannot consume outstanding claims. Demonstrate a failed attempt and successful recovery without exceeding 17.",
+    "question": "Three entries include the same address twice. Why does that matter?",
+    "focus": "Use 15 minutes to prepare, 75 to implement, 20 for changed inputs and 10 to identify your highest-risk gap."
   },
   {
     "day": 30,
     "date": "2027-01-18",
     "weekday": "Monday",
     "minutes": 60,
-    "phase": "Interview loops",
-    "topic": "Retest and position your contract skills",
-    "example": "A strong project answer names the exact behavior you verified and a limitation you can defend.",
-    "practice": "Reattempt your weakest contract task for 35 minutes with new inputs. Take 15 minutes for the portfolio walkthrough and 10 minutes for a readiness decision.",
-    "question": "How would you describe your Solidity experience accurately to a team hiring for production depth?",
-    "bar": "Recheck outstanding critical errors, reproducible lab evidence and scope of experience. Mark missing evidence openly.",
-    "ref": "uni",
-    "focus": "Finish with one readiness decision based on actual evidence. Set dates for the next two weeks of practice."
+    "phase": "Technical interviews",
+    "topic": "Retest your weakest blockchain skill",
+    "ref": "tx",
+    "refs": [
+      "tx",
+      "security",
+      "vault"
+    ],
+    "parts": [
+      {
+        "type": "text",
+        "title": "Choose evidence before giving a score",
+        "body": "Select one weak area from the technical rounds. An explanation should identify the actors and the exact facts that change. A calculation should name the units. A contract change should have an observed test result and a case that must fail."
+      },
+      {
+        "type": "text",
+        "title": "Change the case",
+        "body": "Use a different starting amount, account or order of events. Repeating a memorized answer can hide a gap. If you needed an explanation yesterday, try a fresh variation independently today. Keep the original attempt in your record."
+      },
+      {
+        "type": "diagram",
+        "title": "Run a fair retest",
+        "steps": [
+          [
+            "Pick",
+            "Find the first unproven step."
+          ],
+          [
+            "Change",
+            "Alter an input and a failure condition."
+          ],
+          [
+            "Perform",
+            "Explain, calculate or run a test."
+          ],
+          [
+            "Evaluate",
+            "Identify what the evidence now proves."
+          ]
+        ],
+        "fork": false
+      },
+      {
+        "type": "example",
+        "body": "If you previously confused a hash with payment, start with a different case. A receipt exists and reports failure in a finalized block. Explain which work was charged, which effects disappeared and why the block’s finality does not turn a failure into a success."
+      },
+      {
+        "type": "practice",
+        "body": "Set 35 minutes. Choose one fresh case. Trace a failed final purchase from 9 ETH with a 0.002 ETH fee, test two refunds of 8 against 15 paid, or price a deposit of 11 into 50 assets and 20 shares. Then change one input yourself. Finish by demonstrating one tested rule from each lab.",
+        "answer": "For the failed purchase with no other changes, the sender retains 8.998 ETH and loses the fee. For the refund, the first 8 leaves 7 available so the second 8 must fail. For the simplified vault, 11 × 20 ÷ 50 rounds down to 4 new shares, giving totals of 61 and 24. Your changed case must be independently justified.",
+        "title": "Technical round"
+      },
+      {
+        "type": "check",
+        "body": "What should you record if you could explain the fix but did not run the test?",
+        "answer": "Record the explanation and leave the test result unverified. The next step is a local run with an observed outcome.",
+        "title": "Self-check 1"
+      },
+      {
+        "type": "check",
+        "body": "When is a topic worth revisiting?",
+        "answer": "Revisit a missed rule, a hinted answer, an amount you cannot account for or a claim that still lacks evidence. State one concrete new example to try.",
+        "title": "Self-check 2"
+      }
+    ],
+    "intro": "Look through your saved attempts and both lab demonstrations. Which blockchain claim is hardest for you to prove with a drawing, calculation or test?",
+    "example": "If you previously confused a hash with payment, start with a different case. A receipt exists and reports failure in a finalized block. Explain which work was charged, which effects disappeared and why the block’s finality does not turn a failure into a success.",
+    "practice": "Set 35 minutes. Choose one fresh case. Trace a failed final purchase from 9 ETH with a 0.002 ETH fee, test two refunds of 8 against 15 paid, or price a deposit of 11 into 50 assets and 20 shares. Then change one input yourself. Finish by demonstrating one tested rule from each lab.",
+    "bar": "For the failed purchase with no other changes, the sender retains 8.998 ETH and loses the fee. For the refund, the first 8 leaves 7 available so the second 8 must fail. For the simplified vault, 11 × 20 ÷ 50 rounds down to 4 new shares, giving totals of 61 and 24. Your changed case must be independently justified.",
+    "question": "What should you record if you could explain the fix but did not run the test?",
+    "focus": "Spend 10 minutes choosing evidence, 35 retesting and 15 recording the result. Use the technical scorecard to list demonstrated skills and any remaining gaps."
   }
 ]

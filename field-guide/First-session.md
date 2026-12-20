@@ -1,15 +1,30 @@
-# Day 1 · What a transaction hash tells you
+# Your first session
 
-**0–15 minutes.** Imagine a checkout in React. Your Node.js backend returns a job ID immediately, and a worker later writes an order. You can look up the job before the order exists. A transaction hash has a similar use, but it can be computed from signed bytes even before any node sees them. The critical difference is that independent network participants agree on the order and outcome.
+Start with [Day 1 · What is Ethereum?](../course/days/01.md) for the full written lesson. There is no installation, code or payment to make today.
 
-**15–35 minutes.** Consider a local example. A user with 12 units of a fictional token asks to send 3 to a friend holding 1. The user also has enough ETH for gas. A wallet signs a transaction to the token contract. An RPC node accepts the submission. A block eventually includes it, the EVM executes the contract, and a receipt reports its status. If the intended transfer succeeded with no fee on the token, balances are 9 and 4. The user also pays an ETH transaction fee. Inclusion can precede finality. For a real application, compare expected contract, parties and amount to the actual outcome.
+## Opening explanation for a guided session
 
-**First check.** The wallet shows a hash. The receipt lookup returns nothing. What status should the app show, and why?
+Maya has 5 ETH. She closes her wallet and turns off her phone. Where is the record that those 5 ETH belong to her?
 
-*Coach stops here.* Wait for the learner. If needed, separate knowing the request identifier from observing the state change. Use the [Ethereum transaction guide](https://ethereum.org/en/developers/docs/transactions/) to verify details.
+Ethereum is a group of computers that communicate with each other. They keep a shared record of who has what. The money used on Ethereum is called ether, written ETH.
 
-**35–75 minutes.** Have the learner draw the stages for an independent example with 20 units and a 7-unit transfer. Ask what a reverted receipt changes. Then ask which fee can remain. Ask separately. Record an initial and final state table with a source for every claim.
+Maya has an account. That means the record has an entry for her. Its address tells you which entry to look up. When she sees 5 ETH, that’s the amount recorded at her address. Her wallet helps her read it and approve actions. The record still exists when her phone is off.
 
-**75–105 minutes.** Introduce a new fact. The provider is unavailable, and the user wants to click Send again. Have the learner explain the risks and what they would look up before retrying. Close with an unaided 90-second answer for a wallet engineer.
+For the kind of account Maya uses, a secret called a private key lets her wallet make a digital signature. That signature lets others check that she approved specific details. She can share her address to receive a payment. She must keep the key private.
 
-**105–120 minutes.** Check the card's criteria, record what the learner demonstrated and schedule a changed example.
+**First self-check**
+
+If Maya removes the wallet app from her phone, what happens to the 5 ETH recorded at her address?
+
+Stop here for the answer in a guided session. For independent study, reveal the first answer on Day 1 and continue there.
+
+## Rest of the two hours
+
+| Time | Learning activity |
+|---|---|
+| 0–25 min | Use the opening explanation and the first check. Give another example with a different balance if needed. |
+| 25–55 min | Define a transaction as a request. Draw the linked blocks and distinguish the history from the current balance. Introduce a full node and why people run several. |
+| 55–85 min | Show a ticket contract, name the EVM and draw it inside each full node. Check why a single reservation still uses one seat. Explain validator, consensus and gas in that order. |
+| 85–120 min | Return to the original phone question. Draw the parts yourself. Try the changed example and check it before logging evidence. |
+
+Keep the complete payment sequence for [Day 2](../course/days/02.md). A learner who needs more time can save a pause at the current idea.

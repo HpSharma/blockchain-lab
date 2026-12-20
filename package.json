@@ -1,10 +1,9 @@
 {
   "name": "blockchain-lab",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "author": "Harpal Sharma <https://github.com/HpSharma/blockchain-lab>",
-  "description": "Blockchain interview prep and local progress dashboard",
+  "description": "Learn Ethereum, Solidity and DeFi with a local study dashboard",
   "engines": {
     "node": ">=20.12.0"
   },

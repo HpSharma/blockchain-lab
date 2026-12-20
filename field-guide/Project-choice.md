@@ -1,21 +1,26 @@
-# Decision reserved for the start of the build
+# Choose when you reach the build
 
-**Status lives in progress.json.** The initial decision is null. Read the latest record each time. This instruction applies when the learner returns to Codex. It does not send a calendar reminder. The planned checkpoint is Sunday, January 3, 2027, day 15, after the foundation review. If the schedule moves, ask at the actual start of the project.
+The decision is reserved for Day 15, planned for January 3, 2027. Start after Days 1–14 have each passed. Check progress.json for an existing decision. Use it if one is saved.
 
-## First message at the checkpoint
+## The first question
 
-> You wanted to choose the projects and tools when we got here. Which two financial workflows would you like to build? We can use a mock stablecoin escrow and share vault, merchant refunds and a fee splitter, or your own idea. What would you most like to demonstrate to an interviewer?
+Which two financial workflows do you want to build? You could choose a mock stablecoin escrow and a share vault, a refund contract and a fee splitter, or your own pair.
 
-Wait for the answer. Discuss how the first pair emphasizes locked value and share accounting, while the second emphasizes merchant operations and integer allocation. Offer a different scope if the user prefers. The two labs should exercise distinct skills and expose an outcome that you can verify in local tests.
+In a guided session, wait for the answer. In independent study, write your choices before continuing. If you need more time, save a pause. The tutor asks when you return to start the build.
 
-## Follow up only on open decisions
+## What each option teaches
 
-Ask which setup fits the learner now. Options include a Windows PowerShell and Hardhat workflow for TypeScript integration, WSL and Foundry for Solidity-focused tests, or another supported local setup. Check available versions, installation constraints and time before suggesting a specific version. Check [Hardhat setup](https://hardhat.org/docs/getting-started) or [Foundry setup](https://getfoundry.sh/introduction/installation/) at that time. If a runtime is incompatible, explain the constraint and give the learner a choice. No framework is preselected.
+- An escrow holds a simulated deposit until a permitted release or refund. Test a second payout after the first succeeds.
+- A share vault accepts assets and issues shares. Test small deposits, the first deposit and rounding.
+- A refund contract limits how much a merchant can return for a purchase. Test repeated partial refunds.
+- A splitter distributes whole units across recipients. Test who keeps any leftover units.
 
-Ask what the demo should show from each workflow and which accounting tests matter most. Confirm Solidity and the local test setup unless the learner changed them. Identify local dependencies, what will be simulated and which test will count as a working demo. Do not install anything while these choices are open.
+## Select the local environment
 
-## After agreement
+Which tools would you like to use for local Solidity tests? Review the [Foundry installation guide](https://getfoundry.sh/introduction/installation/) or [Hardhat getting started guide](https://hardhat.org/docs/getting-started) if helpful. Choose a compatible setup that works on your machine. Confirm the local test runner and compiler version. Use the local sample project and run its example test before adding your own contracts. Keep real keys and public deployments out of the exercises.
 
-Summarize the four agreed fields and wait for confirmation if the summary introduces anything new. Use the choose command only with the confirmed values. Save projects/brief.md with actors, inputs, trust boundaries, success case, forbidden action, accounting rule, timebox and non-goals for both labs. A declined choice stays open. Ask again at the next build session.
+What should each demonstration prove? Describe a successful action, a forbidden action and a balance check for each lab. The setup and demonstration are open decisions as well.
 
-The build phase has **13 hours** across days 15–24. Keep the setup short. Scope one working financial action plus rejection and accounting tests per lab. If something slips, record the limitation. Scale testing, distributed infrastructure, token launches, public hosting and live money are outside the core deliverable.
+## Save your choice
+
+Open Day 15 on the dashboard and choose **Record project choice**. Enter both workflows, the local tools and your demo checks. Alternatively, have the tutor ask one question at a time and use the confirmed values with the choose command in [README](../README.md). Wait for agreement before installing or scaffolding anything. Use projects/brief.md for actors, amounts, assumptions, permitted changes and limits. Follow the [lab checklist](Architecture.md) for the 13 hours available.

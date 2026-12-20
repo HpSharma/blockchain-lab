@@ -48,8 +48,16 @@ const server=createServer(async(req,res)=>{
     return send(e.code?500:400,{error})
   }
 })
+let fallback=false
+server.on('listening',()=>console.log(course.name+'  http://127.0.0.1:'+server.address().port+'/'))
 server.on('error',e=>{
+  if(e.code==='EADDRINUSE' && process.env.PORT===undefined && !fallback){
+    fallback=true
+    console.log('Port '+port+' is in use. Open the new Blockchain Lab address printed below.')
+    server.listen(0,'127.0.0.1')
+    return
+  }
   console.error(e.code==='EADDRINUSE'?'Port '+port+' is in use. See README.md to choose a different port.':e.message)
   process.exitCode=1
 })
-server.listen(port,'127.0.0.1',()=>console.log(course.name+'  http://127.0.0.1:'+server.address().port+'/'))
+server.listen(port,'127.0.0.1')

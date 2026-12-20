@@ -3,10 +3,6 @@
     "label": "Ethereum transactions",
     "url": "https://ethereum.org/en/developers/docs/transactions/"
   },
-  "eth": {
-    "label": "Ethereum developer guide",
-    "url": "https://ethereum.org/en/developers/docs/"
-  },
   "evm": {
     "label": "Ethereum Virtual Machine",
     "url": "https://ethereum.org/en/developers/docs/evm/"
@@ -21,7 +17,7 @@
   },
   "sol": {
     "label": "Solidity contract introduction",
-    "url": "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html"
+    "url": "https://docs.soliditylang.org/en/v0.8.24/introduction-to-smart-contracts.html"
   },
   "erc20": {
     "label": "ERC-20 token standard",
@@ -32,8 +28,8 @@
     "url": "https://docs.soliditylang.org/en/latest/security-considerations.html"
   },
   "amm": {
-    "label": "How Uniswap works",
-    "url": "https://docs.uniswap.org/concepts/uniswap-protocol"
+    "label": "Uniswap v2 pools",
+    "url": "https://docs.uniswap.org/contracts/v2/concepts/protocol-overview/how-uniswap-works"
   },
   "oracle": {
     "label": "Chainlink feed interface",
@@ -55,20 +51,40 @@
     "label": "OpenZeppelin vault math",
     "url": "https://docs.openzeppelin.com/contracts/5.x/erc4626"
   },
-  "chainlink": {
-    "label": "Chainlink technical interviews",
-    "url": "https://chainlinklabs.com/interviewing/technical"
+  "intro": {
+    "label": "What is Ethereum?",
+    "url": "https://ethereum.org/en/developers/docs/intro-to-ethereum/"
   },
-  "coin": {
-    "label": "Coinbase engineering interviews",
-    "url": "https://www.coinbase.com/blog/interviewing-engineers-in-the-ai-era-lessons-from-a-year-of-rebuilding"
+  "accounts": {
+    "label": "Accounts and keys",
+    "url": "https://ethereum.org/en/developers/docs/accounts/"
   },
-  "privy": {
-    "label": "Stripe and Privy engineering role",
-    "url": "https://stripe.com/careers/listing/software-engineer-privy/7235875"
+  "nodes": {
+    "label": "Nodes and clients",
+    "url": "https://ethereum.org/en/developers/docs/nodes-and-clients/"
   },
-  "uni": {
-    "label": "Uniswap Labs contract role",
-    "url": "https://jobs.ashbyhq.com/Uniswap/9a047e27-54dd-44df-9c0c-4ca6bc2d57bf/"
+  "blocks": {
+    "label": "Ethereum blocks",
+    "url": "https://ethereum.org/en/developers/docs/blocks/"
+  },
+  "gas": {
+    "label": "Gas and fees",
+    "url": "https://ethereum.org/en/developers/docs/gas/"
+  },
+  "finality": {
+    "label": "How finality works",
+    "url": "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/gasper/"
+  },
+  "contracts": {
+    "label": "Solidity contracts and events",
+    "url": "https://docs.soliditylang.org/en/v0.8.24/contracts.html"
+  },
+  "foundry": {
+    "label": "Foundry installation",
+    "url": "https://getfoundry.sh/introduction/installation/"
+  },
+  "hardhat": {
+    "label": "Hardhat setup",
+    "url": "https://hardhat.org/docs/getting-started"
   }
 }

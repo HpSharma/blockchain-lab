@@ -1,4 +1,4 @@
 interface:
-  display_name: "EVM and Solidity tutor"
-  short_description: "Trace a transaction and reason about money"
-  default_prompt: "Use $evm-tutor to teach the next EVM topic with a worked example."
+  display_name: "Ethereum and Solidity tutor"
+  short_description: "Learn each part before tracing a transaction"
+  default_prompt: "Use $evm-tutor to explain one concept from scratch, show a small example and wait at the first check."

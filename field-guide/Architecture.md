@@ -1,28 +1,23 @@
-# Project acceptance guide
+# Financial lab checklist
 
-Begin only after the saved choice. The exercises are small local demonstrations. Production constraints belong in the architecture explanation. Pick names consistent with the agreed cases.
+Use this after the [project decision](Project-choice.md). Build in a local, simulated environment. Check the behavior of your chosen contracts and libraries before claiming that they follow a standard.
 
-## Contracts and financial reasoning · 13 hours
-
-| Dates | Time | Evidence |
+| Days | Time | Finish with |
 |---|---:|---|
-| Jan 3 | 2 h | Decisions, smoke test and two scoped briefs |
-| Jan 4–6 | 3 h | Lab A with caller policy, state transitions, test evidence and one refusal |
-| Jan 7–8 | 2 h | Lab B with hand-calculated examples, explicit precision policy and tests |
-| Jan 9–10 | 4 h | Integration fixtures, sequence checks, failure and recovery evidence |
-| Jan 11–12 | 2 h | Permission review, reproducible instructions and two short defenses |
+| 15 | 2 hours | Both workflows, local tools, a passing sample and two short briefs |
+| 16–18 | 3 hours | Lab A with one permitted action, one refusal and a test that prevents duplicate payment |
+| 19–20 | 2 hours | Lab B with hand calculations, a rule for precision and boundary tests |
+| 21–22 | 4 hours | Repeatable setups, test sequences, a failed action and a safe recovery |
+| 23–24 | 2 hours | A review of permissions, reproducible instructions and two technical demonstrations |
 
-For each lab save a state table with columns for starting condition, caller, action, expected units, resulting state and event. Show where funds can move, which operation owns the risk, how you handle unexpected input and how a user recovers. Check the chosen library's actual behavior before claiming conformance to a standard.
+## Record one row for each attempt
 
-Examples for adapting tests after the learner chooses a theme
+| Starting balances | Caller | Action | Expected result | Observed result | Evidence |
+|---|---|---|---|---|---|
+| 7 units available, 0 paid | Unapproved caller | Request 7 | Refuse and retain 7 | Fill after the run | Saved balances and test output |
 
-- **Escrow** — Compare release with refund at a deadline. Show that no valid sequence disburses the same locked value twice.
-- **Vault** — Specify asset and share precision, the empty state, conversion direction and negligible deposits. Evaluate the chosen standard's preview and rounding rules against the implementation.
-- **Refunds** — Sum all partial refunds and show a request over the remaining amount fails without changing the balance.
-- **Splitter** — Sum shares and residual units, then test the same distribution on a tiny input. Explain residual ownership.
-- **A different choice** — Derive the conserved quantity, privileged action, duplicate attempt and a boundary before implementation.
+Identify how each user can recover after a failed action. Explain what must always stay true. Keep a separate column for any units reserved as fees. If you use a different workflow, replace the example entirely with your own case.
 
+## Demonstrate the result
 
-## Demo
-
-Save projects/Demo.md with both locally reproducible test commands, example state changes, expected output and an explanation of one failure. Include what remains untested. No service or wallet integration is required.
+Write projects/Demo.md with the local setup, the commands you actually ran, expected output, actual output and one untested assumption per contract. The two demonstrations can be independent.

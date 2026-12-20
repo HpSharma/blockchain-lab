@@ -9,7 +9,7 @@
 </head>
 <body class="evm">
 <header><div class="wrap top">
-  <div class="brand"><span class="mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 21 7 21 17 12 22 3 17 3 7Z M3 7 12 12 21 7 M12 12V22"/></svg></span> Interview Lab <span class="divider">/</span> <span>Blockchain</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 21 7 21 17 12 22 3 17 3 7Z M3 7 12 12 21 7 M12 12V22"/></svg></span> Study Lab <span class="divider">/</span> <span>Blockchain</span></div>
   <button id="showLog" class="plain">Progress log <span aria-hidden="true">↗</span></button>
 </div></header>
 <main class="wrap">
@@ -17,7 +17,7 @@
   <section class="summary">
     <div class="eyebrow">30-day study plan <span>·</span> Dec 20, 2026 – Jan 18, 2027</div>
     <h1>Blockchain</h1>
-    <p class="intro">Ethereum fundamentals, Solidity and DeFi · Two financial labs</p>
+    <p class="intro">Learn Ethereum from the basics, then build and test two financial projects.</p>
     <div class="stats">
       <div><strong id="count">0 / 30</strong> days passed</div>
       <div><strong id="hours">0 / 39</strong> hours covered</div>
@@ -38,12 +38,11 @@
     <article id="lesson" hidden>
       <div class="row"><div class="eyebrow" id="date"></div><span class="badge" id="badge"></span></div>
       <h2 id="title"></h2>
-      <p id="example"></p>
-      <div class="study"><h3>Your exercise</h3><p id="practice"></p></div>
-      <div class="question"><h3>Interview check</h3><p id="question"></p></div>
-      <p class="focus" id="focus"></p>
-      <a id="reading" target="_blank" rel="noopener noreferrer"></a>
       <div id="checkpoint" hidden><p id="decision"></p><button id="choose" hidden>Record project choice</button></div>
+      <div id="lessonBody"></div>
+      <p class="focus" id="focus"></p>
+      <h3>Further reading</h3>
+      <div id="reading"></div>
       <div class="actions"><button id="log" class="primary">Log progress</button><button id="copy">Copy Codex prompt</button><button id="history" class="plain">History</button></div>
       <textarea id="fallback" readonly hidden aria-label="Codex prompt"></textarea>
       <p id="latest" hidden></p>

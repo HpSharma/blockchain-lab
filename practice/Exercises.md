@@ -1,13 +1,11 @@
-# Amount · debugging practice
+# Day 26 · Refund exercise
 
-This offline fixture deliberately contains bugs. Use Node.js and keep the existing tests. The expected starting result is one passing control and three failures. These exercises are separate from the dashboard checks in npm test.
+Open the deliberately faulty [Refund.sol](Refund.sol) and the [Day 26 lesson](../course/days/26.md). Work on a local copy using the Solidity environment you chose on Day 15. The contract models one order, uses internal numbers and sends no funds.
 
-## Day 7
+1. Deploy a fresh local copy in your test. Read paid and returned.
+2. Request 6, then request 6 again on the same instance. Record both results.
+3. Write an expectation that refuses the second request without changing the earlier total.
+4. Make the smallest correction. Run the failing case again. Cover zero, exact remaining amount and a request after the balance is exhausted.
+5. Explain whether automatically shrinking the second request would follow the stated rule.
 
-Convert a nonnegative decimal string into six-decimal base units. Accept digits with an optional decimal point followed by one to six digits. Reject scientific notation, whitespace, signs, excess fractional precision and empty input. No implicit rounding is allowed. Choose an exact representation for integer output. Calculate the expected answer for 4.015 by hand and explain how you would serialize it over HTTP.
-
-Predict the output before reading the implementation. Write a TypeScript signature for the operation.
-
-## Day 26
-
-Run `node --test practice/amount.test.mjs`. Identify the earliest incorrect assumption. Add an independent regression case and make the smallest fix that meets the contract. Rerun the tests, review a competing AI patch and explain one limitation that still matters in production.
+Use your selected runner’s usual local test command. The dashboard’s npm test command checks the study application only. The written answer is hidden under **Compare your work** on Day 26.

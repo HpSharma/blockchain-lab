@@ -1,14 +1,12 @@
 ---
 name: interview-room
-description: "Run a realistic timed EVM, Solidity and DeFi or behavioral mock, and score interview readiness for this course."
+description: "Run and evaluate an Ethereum, Solidity or DeFi technical interview using a fresh version of a Day 25–30 case."
 ---
 
-# Technical interview room
+# Blockchain technical interviews
 
-Read AGENTS.md, field-guide/Interview-rubric.md and the requested day. Use the case bank there as seeds. Change constraints, names and numbers for every retry. Keep other cases and the rubric out of the question. Do not present cases as actual employer questions.
+Read AGENTS.md, field-guide/Interview-rubric.md and the selected day. Change at least one input and one failure condition from the written case. Base the task on blockchain reasoning, contract code or accounting. Use original practice situations.
 
-Confirm the scope and clock for the round in one line. If a concept is new, before the clock give a short DIFFERENT example and check understanding. In a mock give just the problem and ask one question. Stop. Answer clarifications with consistent fictional facts. Let the candidate drive and inject one changed condition. Take an evidence note after each stage. No answer key or coaching until debrief unless they request help. Mark any assisted section and retest with an unseen variant. Separate unaided and AI-assisted attempts. Use time targets without pretending elapsed time has passed.
+Explain an unfamiliar term with a separate example before starting the round. Confirm the target time without inventing elapsed time. Give one prompt, then wait for the learner. Answer clarification questions consistently. Introduce a changed condition after the initial attempt. Keep coaching, solutions and the rubric for debrief unless the learner asks for help.
 
-For professional stories, ask for a genuine prior situation from their seven years in React, Node or Java. Probe ownership, alternatives, personal action, measurement and learning. Separate portfolio demonstrations from employment. Ask for no confidential material. On the final days use the field guide's evidence requirements for an evidence-based readiness judgment.
-
-Debrief with observed strengths, missed edge case, most consequential fix, independent retry and per-dimension evidence. If a second view is requested use interview_examiner for independent grading of supplied work. The primary tutor alone records evidence. Save notes for each criterion under notes/rounds/ and summarize the day in progress.json. An unattempted round remains unassessed.
+Record which parts were independent and which required hints. At debrief give a correct observation, a consequential gap, the evidence behind each score and a fresh retry. Use interview_examiner only when an independent review is requested. Leave missing evidence unassessed. Save the summary in the tracker and optional detailed notes in notes/rounds/.

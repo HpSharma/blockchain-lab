@@ -52,7 +52,7 @@ export function status(s=state(),asOf=today()) {
 }
 export function lesson(n) {
   const d=days[dayNumber(n)-1],s=state()
-  return {...d,reading:refs[d.ref],history:s.events.filter(e=>e.day===d.day),decision:s.decision}
+  return {...d,reading:refs[d.ref],readings:d.refs.map(k=>refs[k]),history:s.events.filter(e=>e.day===d.day),decision:s.decision}
 }
 export function snapshot() {
   const s=state()
@@ -76,7 +76,7 @@ function edit(s,data) {
   requireValid(!previous || when>=previous.date,'Choose the last attempt date or later.')
   const entry={day,kind,date:when,next:field(data.next,'a next step')}
   if(kind!=='pause') {
-    if(day>=15 && day<=24) requireValid(s.decision,'Choose your project and tools with the coach on day 15 first.')
+    if(day>=15 && day<=24) requireValid(s.decision,'Choose your project and tools on day 15 first.')
     requireValid(/^[0-3]$/.test(String(data.score)),'Select a score from 0 to 3.')
     const score=Number(data.score)
     if(kind==='review') requireValid(previous?.score>=2,'Save a successful attempt before recording a review.')
