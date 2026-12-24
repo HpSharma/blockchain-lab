@@ -61,3 +61,7 @@ node study.mjs choose "First financial lab" "Second financial lab" "Local toolch
 ```
 
 Replace placeholders with your own values. Dates default to today. The day command includes solutions for the tutor. For independent practice use the lesson page to keep answers hidden. Run `npm test` to check the course and progress tracker using temporary records. The intentionally faulty Solidity exercise has its own instructions.
+
+
+## local-application
+![alt text](image.png)
