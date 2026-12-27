@@ -1,5 +1,126 @@
 {
   "course": "evm",
   "decision": null,
-  "events": []
+  "events": [
+    {
+      "day": 1,
+      "kind": "save",
+      "date": "2026-12-20",
+      "next": "If the reservation is free and only gas is charged, state the new seat count and what ETH deduction is specified.",
+      "score": 1,
+      "evidence": "Independently explained that two nodes update the shared seat count after Maya reserves; assumed an unstated seat price and ETH deduction.",
+      "step": 0,
+      "due": "2026-12-21"
+    },
+    {
+      "day": 1,
+      "kind": "save",
+      "date": "2026-12-20",
+      "next": "Before Day 2, explain why reading a balance does not require Maya to send a paid transaction.",
+      "score": 2,
+      "evidence": "Independently corrected the changed case: one of four seats leaves three; no booking price is assumed, and only an unspecified gas fee may be charged for the write.",
+      "step": 0,
+      "due": "2026-12-21"
+    },
+    {
+      "day": 1,
+      "kind": "review",
+      "date": "2026-12-20",
+      "next": "If Maya sends a request that changes the ticket contract from four seats to three, does that read or write require gas? Explain why.",
+      "score": 1,
+      "evidence": "Recall identified that reading a balance is free, but needs the precise reason: it does not change state or require a paid transaction.",
+      "step": 0,
+      "due": "2026-12-21"
+    },
+    {
+      "day": 1,
+      "kind": "save",
+      "date": "2026-12-20",
+      "next": "Recall why reading an already-recorded balance does not change state.",
+      "score": 2,
+      "evidence": "Repaired the read-versus-write distinction: changing four seats to three changes stored contract state and may require gas.",
+      "step": 0,
+      "due": "2026-12-21"
+    },
+    {
+      "day": 1,
+      "kind": "review",
+      "date": "2026-12-20",
+      "next": "When Day 2 begins, trace what happens after Maya approves a request to send 1 ETH to Leo.",
+      "score": 2,
+      "evidence": "Recall correctly distinguished a state-changing write from reading an existing balance and connected writes to possible gas costs.",
+      "step": 1,
+      "due": "2026-12-23"
+    },
+    {
+      "day": 2,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Repair with a changed case: separate inclusion from finality and calculate Maya's balance when a 0.5 ETH contract call fails and the fee is 0.0003 ETH.",
+      "score": 1,
+      "evidence": "Correctly traced signing, node/mempool, proposed block, full-node checking, inclusion, receipt and updated balances; calculated Maya 4.4997 ETH and Leo 2.5 ETH. Conflated proposer with an ordinary node, treated inclusion as commitment/finality, and used 4.4997 ETH for a failed contract case.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 2,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "If a failed transaction is included in a block but that block is not finalized, is the transaction finalized yet? Explain the difference between inclusion and finality.",
+      "score": 1,
+      "evidence": "Repair correctly calculated a failed 0.5 ETH contract call: the value transfer is undone, Maya pays only the 0.0003 ETH fee and has 4.9997 ETH, while Leo remains at 2 ETH. Did not state whether an included but not-finalized transaction is finalized.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 2,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Fresh example: a failed transaction has a receipt in the current chain, then the block later becomes finalized. Explain what the receipt proves and what finality adds.",
+      "score": 1,
+      "evidence": "Correctly concluded that an included but not-finalized transaction is not finalized. Conflated block inclusion or commitment with finality by assuming that lack of finality means the block was not committed.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 2,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Next lesson: begin Day 3 with the first unfinished concept.",
+      "score": 2,
+      "evidence": "Independently explained the changed receipt/finality case: the receipt reports the transaction was included and failed; finality means that failed history is strongly settled and not reverted.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 3,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Changed case: Maya has two competing nonce-5 requests with different fees. Predict what the node may do and whether both can be included in one history.",
+      "score": 1,
+      "evidence": "Correctly explained that nonces are per account, that only one of Maya's two nonce-12 requests can fit, that nonce 13 follows Maya's nonce 12, and that another account's nonce 12 is independent. Assumed the first nonce-12 request reaching a node automatically executes first instead of accounting for replacement and fee rules.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 3,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Next lesson: begin Day 4 with the first unfinished concept.",
+      "score": 2,
+      "evidence": "Independently applied nonce rules to two same-account nonce-5 requests: the node may prefer or accept the higher-fee replacement under its rules, and only one same-nonce request can be included in a history. Needed precision that higher fee is not an absolute guarantee.",
+      "step": 0,
+      "due": "2026-12-27"
+    },
+    {
+      "day": 4,
+      "kind": "save",
+      "date": "2026-12-26",
+      "next": "Next lesson: begin Day 5 with the first unfinished concept.",
+      "score": 3,
+      "evidence": "Independently identified block 81 as the first divergence, gave a cautious recent-result message, distinguished omission from contract failure, and explained that the receipt blockHash identifies the exact block while height alone does not; described verification using the receipt and reservation event.",
+      "step": 0,
+      "due": "2026-12-27"
+    }
+  ]
 }
